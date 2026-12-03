@@ -12,6 +12,7 @@ if(ANDROID)
         QT_ANDROID_VERSION_NAME "${PROJECT_VERSION}"
         QT_ANDROID_VERSION_CODE 1
         QT_ANDROID_TARGET_SDK_VERSION 35
+        QT_ANDROID_PACKAGE_SOURCE_DIR "${PROJECT_SOURCE_DIR}/android"
     )
 endif()
 
@@ -39,6 +40,7 @@ qt_add_qml_module(Cadence
         LockScreen.qml
         LogSheet.qml
         Main.qml
+        NumberRow.qml
         PinField.qml
         ScrollPage.qml
         SettingsPage.qml

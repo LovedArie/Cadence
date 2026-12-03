@@ -62,6 +62,62 @@ ScrollPage {
     }
 
     Card {
+        Heading { text: "Reminders"; size: 17 }
+        Body {
+            visible: !SettingsVM.remindersAvailable
+            text: "Reminders need the Android app. This version of Cadence cannot show notifications on this system."
+            size: Theme.small
+        }
+        ColumnLayout {
+            visible: SettingsVM.remindersAvailable
+            Layout.fillWidth: true
+            spacing: 10
+            ToggleRow {
+                text: "Before my period"
+                help: "Once, a few days before the range for your next period opens."
+                checked: SettingsVM.periodReminder
+                onToggled: (on) => SettingsVM.periodReminder = on
+            }
+            NumberRow {
+                visible: SettingsVM.periodReminder
+                label: "How early"
+                from: 1; to: 5
+                value: SettingsVM.reminderDaysBefore
+                valueText: value === 1 ? "1 day" : value + " days"
+                onEdited: (v) => SettingsVM.reminderDaysBefore = v
+            }
+            ToggleRow {
+                text: "Log today"
+                help: "Each day at your chosen time, unless that day already has an entry."
+                checked: SettingsVM.dailyReminder
+                onToggled: (on) => SettingsVM.dailyReminder = on
+            }
+            NumberRow {
+                visible: SettingsVM.dailyReminder
+                label: "Time"
+                from: 0; to: 1425; stepSize: 15
+                value: SettingsVM.dailyReminderMinute
+                valueText: SettingsVM.dailyReminderTime
+                onEdited: (v) => SettingsVM.dailyReminderMinute = v
+            }
+            ToggleRow {
+                text: "Discreet wording"
+                help: "A reminder will say: “" + SettingsVM.reminderPreview + "”"
+                checked: SettingsVM.discreetReminders
+                onToggled: (on) => SettingsVM.discreetReminders = on
+            }
+            Body {
+                visible: (SettingsVM.periodReminder || SettingsVM.dailyReminder) && !SettingsVM.remindersAllowed
+                text: "Android is not letting Cadence show notifications. Allow them in the system settings for Cadence, or nothing will appear."
+                size: Theme.small
+                Accessible.role: Accessible.AlertMessage
+            }
+            AppButton { Layout.fillWidth: true; text: "Show a test reminder now"; onClicked: SettingsVM.sendTestReminder() }
+            Body { text: "Reminders are set on this device only. Android may show one a few minutes late."; muted: true; size: Theme.tiny }
+        }
+    }
+
+    Card {
         Heading { text: "App lock"; size: 17 }
         Body {
             text: LockVM.enabled
@@ -110,7 +166,7 @@ ScrollPage {
 
     Card {
         Heading { text: "Not in this version yet"; size: 17 }
-        Body { text: "Sharing with another person, the optional account with encrypted sync, reminders and the clinician report are designed but not built. Nothing leaves this device."; size: Theme.small }
+        Body { text: "Sharing with another person, the optional account with encrypted sync and the clinician report are designed but not built. Nothing leaves this device."; size: Theme.small }
     }
 
     Card {

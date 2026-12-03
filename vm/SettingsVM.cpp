@@ -1,6 +1,7 @@
 #include "SettingsVM.h"
 
 #include "Words.h"
+#include "core/Rules.h"
 #include "services/JsonCodec.h"
 
 #include <QCoreApplication>
@@ -101,6 +102,82 @@ void SettingsVM::setHeadsUps(bool on)
         return;
     s.headsUps = on;
     m_service->setSettings(s);
+}
+
+void SettingsVM::editReminders(const std::function<void(ReminderSettings &)> &edit, bool turningOn)
+{
+    Settings s = m_service->log().settings;
+    const ReminderSettings before = s.reminders;
+    edit(s.reminders);
+    const ReminderSettings &r = s.reminders;
+    if (r.periodSoon == before.periodSoon && r.daysBefore == before.daysBefore
+        && r.dailyLog == before.dailyLog && r.dailyMinute == before.dailyMinute
+        && r.discreet == before.discreet)
+        return;
+    // Android asks "allow notifications?" once; ask when she first wants one.
+    if (turningOn && m_reminders && !m_reminders->isAllowed())
+        m_reminders->ask();
+    m_service->setSettings(s);
+}
+
+bool SettingsVM::periodReminder() const { return m_service->log().settings.reminders.periodSoon; }
+
+void SettingsVM::setPeriodReminder(bool on)
+{
+    editReminders([on](ReminderSettings &r) { r.periodSoon = on; }, on);
+}
+
+int SettingsVM::reminderDaysBefore() const { return m_service->log().settings.reminders.daysBefore; }
+
+void SettingsVM::setReminderDaysBefore(int days)
+{
+    days = std::clamp(days, rules::kReminderMinDaysBefore, rules::kReminderMaxDaysBefore);
+    editReminders([days](ReminderSettings &r) { r.daysBefore = days; });
+}
+
+bool SettingsVM::dailyReminder() const { return m_service->log().settings.reminders.dailyLog; }
+
+void SettingsVM::setDailyReminder(bool on)
+{
+    editReminders([on](ReminderSettings &r) { r.dailyLog = on; }, on);
+}
+
+int SettingsVM::dailyReminderMinute() const { return m_service->log().settings.reminders.dailyMinute; }
+
+void SettingsVM::setDailyReminderMinute(int minute)
+{
+    minute = std::clamp(minute, 0, 24 * 60 - 1);
+    editReminders([minute](ReminderSettings &r) { r.dailyMinute = minute; });
+}
+
+QString SettingsVM::dailyReminderTime() const
+{
+    const int minute = dailyReminderMinute();
+    return QStringLiteral("%1:%2").arg(minute / 60, 2, 10, QLatin1Char('0'))
+        .arg(minute % 60, 2, 10, QLatin1Char('0'));
+}
+
+bool SettingsVM::discreetReminders() const { return m_service->log().settings.reminders.discreet; }
+
+void SettingsVM::setDiscreetReminders(bool on)
+{
+    editReminders([on](ReminderSettings &r) { r.discreet = on; });
+}
+
+QString SettingsVM::reminderPreview() const
+{
+    return ReminderService::textFor(ReminderKind::PeriodSoon, discreetReminders());
+}
+
+void SettingsVM::sendTestReminder()
+{
+    if (!m_reminders)
+        return;
+    if (!m_reminders->isAllowed()) {
+        m_reminders->ask();
+        return;
+    }
+    m_reminders->showTest();
 }
 
 QString SettingsVM::diagnostics() const

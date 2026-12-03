@@ -192,6 +192,14 @@ QJsonObject toJson(const CycleLog &log)
     settings[QStringLiteral("fert")] = log.settings.showFertility;
     settings[QStringLiteral("predict")] = log.settings.showPredictions;
     settings[QStringLiteral("headsups")] = log.settings.headsUps;
+    const ReminderSettings &remind = log.settings.reminders;
+    settings[QStringLiteral("remind")] = QJsonObject{
+        {QStringLiteral("period"), remind.periodSoon},
+        {QStringLiteral("before"), remind.daysBefore},
+        {QStringLiteral("daily"), remind.dailyLog},
+        {QStringLiteral("minute"), remind.dailyMinute},
+        {QStringLiteral("discreet"), remind.discreet},
+    };
     root[QStringLiteral("settings")] = settings;
     return root;
 }
@@ -263,6 +271,13 @@ bool fromJson(const QJsonObject &root, CycleLog &log, QString *error)
     out.settings.showFertility = settings.value(QLatin1String("fert")).toBool(true);
     out.settings.showPredictions = settings.value(QLatin1String("predict")).toBool(true);
     out.settings.headsUps = settings.value(QLatin1String("headsups")).toBool(true);
+    // Absent in older files: every reminder off, discreet on.
+    const QJsonObject remind = settings.value(QLatin1String("remind")).toObject();
+    out.settings.reminders.periodSoon = remind.value(QLatin1String("period")).toBool(false);
+    out.settings.reminders.daysBefore = remind.value(QLatin1String("before")).toInt(2);
+    out.settings.reminders.dailyLog = remind.value(QLatin1String("daily")).toBool(false);
+    out.settings.reminders.dailyMinute = remind.value(QLatin1String("minute")).toInt(20 * 60);
+    out.settings.reminders.discreet = remind.value(QLatin1String("discreet")).toBool(true);
 
     log = std::move(out);
     return true;

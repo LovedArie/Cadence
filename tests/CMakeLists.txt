@@ -12,6 +12,7 @@ add_executable(core_tests
     core/FlagAndPatternTests.cpp
     core/MarkerTests.cpp
     core/PredictorTests.cpp
+    core/ReminderTests.cpp
     core/ShareFilterTests.cpp
 )
 target_link_libraries(core_tests PRIVATE cadence_core cadence_catch_main)

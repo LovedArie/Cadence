@@ -27,10 +27,21 @@ struct Setup {
     Mode mode = Mode::Track;
 };
 
+/// Reminders are off until she asks for one (UC-21), and discreet by
+/// default: a lock screen is public (§8.6).
+struct ReminderSettings {
+    bool periodSoon = false;
+    int daysBefore = 2;
+    bool dailyLog = false;
+    int dailyMinute = 20 * 60; ///< minute of the day, local time
+    bool discreet = true;
+};
+
 struct Settings {
     bool showFertility = true;
     bool showPredictions = true;
     bool headsUps = true;
+    ReminderSettings reminders;
 };
 
 /// Everything that is stored: day records and her answers. Cycles,

@@ -8,6 +8,7 @@ add_library(cadence_core STATIC
     OvulationDetector.cpp
     PatternFinder.cpp
     Predictor.cpp
+    ReminderPlan.cpp
     ShareFilter.cpp
     Stats.cpp
 )

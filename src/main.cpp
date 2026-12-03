@@ -6,6 +6,7 @@
 #include "services/CycleService.h"
 #include "services/JsonCodec.h"
 #include "services/JsonStore.h"
+#include "services/ReminderService.h"
 #include "vm/CalendarModel.h"
 #include "vm/InsightsVM.h"
 #include "vm/LearnVM.h"
@@ -149,6 +150,13 @@ int main(int argc, char *argv[])
     LearnVM learnVm(&service, &atlas);
     SettingsVM settingsVm(&service);
 
+    // Sample mode sets no reminders: its log is made up.
+    ReminderService reminders(&service, systemReminderBackend());
+    if (!args.isSet(sampleOption)) {
+        settingsVm.setReminders(&reminders);
+        reminders.refresh();
+    }
+
     // The lock belongs to this device, not to her log: its PIN hash lives
     // in the device's preferences. Sample mode never locks.
     QSettings preferences;
@@ -158,8 +166,10 @@ int main(int argc, char *argv[])
     AppLock appLock(args.isSet(sampleOption) ? &noPreferences : &preferences);
     LockVM lockVm(&appLock, &service);
     QObject::connect(&app, &QGuiApplication::applicationStateChanged, &lockVm,
-                     [&lockVm](Qt::ApplicationState state) {
+                     [&lockVm, &settingsVm](Qt::ApplicationState state) {
                          lockVm.setActive(state == Qt::ApplicationActive);
+                         if (state == Qt::ApplicationActive)
+                             settingsVm.recheckPermission();
                      });
 
     const char *const uri = "Cadence.Backend";

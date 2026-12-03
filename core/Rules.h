@@ -97,4 +97,11 @@ constexpr int kCheckInDays = 30;
 constexpr int kSharedHistoryDays = 186;
 constexpr int kSharedSignDays = 7;
 
+// --- Reminders (UC-21) ---
+constexpr int kReminderMinDaysBefore = 1;
+constexpr int kReminderMaxDaysBefore = 5;
+constexpr int kPeriodReminderMinute = 9 * 60; ///< 09:00: not a night-time buzz
+/// Daily reminders are set this many days ahead; opening the app renews them.
+constexpr int kDailyReminderDays = 14;
+
 } // namespace cadence::rules

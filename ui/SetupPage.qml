@@ -12,29 +12,6 @@ ScrollPage {
     property bool knowsStart: false
     property bool knowsLength: false
 
-    component NumberRow: RowLayout {
-        id: numberRow
-        property string label
-        property alias value: spin.value
-        property alias from: spin.from
-        property alias to: spin.to
-        property string valueText
-        Layout.fillWidth: true
-        spacing: 8
-        Body { text: numberRow.label }
-        AppButton { text: "−"; Accessible.name: numberRow.label + ": less"; onClicked: spin.decrease() }
-        Text {
-            text: numberRow.valueText.length ? numberRow.valueText : spin.value
-            color: Theme.ink
-            font.pixelSize: Theme.body
-            font.weight: Font.Medium
-            horizontalAlignment: Text.AlignHCenter
-            Layout.preferredWidth: 110
-        }
-        AppButton { text: "+"; Accessible.name: numberRow.label + ": more"; onClicked: spin.increase() }
-        SpinBox { id: spin; visible: false }
-    }
-
     Card {
         Body { text: "Your log stays on this device. No account, no trackers." }
         Body { text: "Cadence is not birth control and does not diagnose anything."; font.weight: Font.Medium }
