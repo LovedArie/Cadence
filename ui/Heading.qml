@@ -7,7 +7,7 @@ Text {
     wrapMode: Text.WordWrap
     color: Theme.ink
     font.family: Theme.display
-    font.pixelSize: size
+    font.pixelSize: Math.round(size * Theme.scale)
     font.weight: Font.DemiBold
     textFormat: Text.PlainText
     Accessible.role: Accessible.Heading

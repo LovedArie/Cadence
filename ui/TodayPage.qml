@@ -209,7 +209,7 @@ ScrollPage {
                     text: TodayVM.pregnancyText
                     color: Theme.ink
                     font.family: Theme.display
-                    font.pixelSize: 40
+                    font.pixelSize: Math.round(40 * Theme.scale)
                     font.weight: Font.DemiBold
                 }
             }

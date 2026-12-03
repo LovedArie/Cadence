@@ -35,7 +35,7 @@ diagnose anything ([Vision → Out of scope](docs/01_Vision.md#out-of-scope)).
 
 ## Build and run
 
-Needs CMake 3.21+, a C++17 compiler and **Qt 6.8 or newer** (Quick,
+Needs CMake 3.21+, a C++17 compiler and **Qt 6.9 or newer** (Quick,
 Quick Controls 2). Windows with the Qt online installer's MinGW kit:
 
 ```bash
@@ -47,7 +47,7 @@ cmake --build build
 ./build/Cadence.exe                 # your own log
 ```
 
-Linux: the same three `cmake` lines with `-DCMAKE_PREFIX_PATH=~/Qt/6.8.3/gcc_64`;
+Linux: the same three `cmake` lines with `-DCMAKE_PREFIX_PATH=~/Qt/6.9.3/gcc_64`;
 the app is then `./build/ui/Cadence`.
 
 | Option | What it does |

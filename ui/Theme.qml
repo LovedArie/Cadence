@@ -1,6 +1,7 @@
 pragma Singleton
 
 import QtQuick
+import Cadence.Backend
 
 // The atlas palette (prototype index.html): madder for bleeding, teal for
 // fertile estimates, ochre for ovulation, indigo for luteal. Colour is
@@ -25,9 +26,11 @@ QtObject {
     readonly property color on: dark ? "#0F1719" : "#FFFFFF"
 
     readonly property string display: "Georgia"
-    readonly property int body: 16
-    readonly property int small: 14
-    readonly property int tiny: 13
+    // Her text size (Settings): 1.0 to 2.0 (arc42 §8.14).
+    readonly property real scale: SettingsVM.textScale
+    readonly property int body: Math.round(16 * scale)
+    readonly property int small: Math.round(14 * scale)
+    readonly property int tiny: Math.round(13 * scale)
     // Touch targets are at least 44 px (arc42 §8.14).
     readonly property int touch: 44
 

@@ -15,6 +15,7 @@ class SettingsVM : public QObject {
     Q_PROPERTY(bool showFertility READ showFertility WRITE setShowFertility NOTIFY changed)
     Q_PROPERTY(bool showPredictions READ showPredictions WRITE setShowPredictions NOTIFY changed)
     Q_PROPERTY(bool headsUps READ headsUps WRITE setHeadsUps NOTIFY changed)
+    Q_PROPERTY(qreal textScale READ textScale WRITE setTextScale NOTIFY textScaleChanged)
     Q_PROPERTY(QString diagnostics READ diagnostics NOTIFY changed)
     Q_PROPERTY(QString message READ message NOTIFY messageChanged)
 
@@ -31,6 +32,9 @@ public:
     void setShowPredictions(bool on);
     bool headsUps() const;
     void setHeadsUps(bool on);
+    /// A preference of this device, not part of her log: 1.0 to 2.0.
+    qreal textScale() const { return m_textScale; }
+    void setTextScale(qreal scale);
     /// Versions and counts only — never a date, value or note (§8.6).
     QString diagnostics() const;
     QString message() const { return m_message; }
@@ -49,12 +53,14 @@ public:
 signals:
     void changed();
     void messageChanged();
+    void textScaleChanged();
 
 private:
     void say(const QString &message);
 
     CycleService *m_service;
     QString m_message;
+    qreal m_textScale = 1.0;
 };
 
 } // namespace cadence

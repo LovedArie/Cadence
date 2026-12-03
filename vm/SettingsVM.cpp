@@ -4,6 +4,9 @@
 #include "services/JsonCodec.h"
 
 #include <QCoreApplication>
+#include <QSettings>
+
+#include <algorithm>
 
 namespace cadence {
 
@@ -14,7 +17,30 @@ SettingsVM::SettingsVM(CycleService *service, QObject *parent)
     connect(service, &CycleService::saveFailed, this, [this](const QString &why) {
         say(QStringLiteral("Could not save: %1").arg(why));
     });
+    m_textScale = std::clamp(QSettings().value(QStringLiteral("textScale"), 1.0).toDouble(),
+                             1.0, 2.0);
 }
+
+void SettingsVM::setTextScale(qreal scale)
+{
+    scale = std::clamp(scale, 1.0, 2.0);
+    if (qFuzzyCompare(scale, m_textScale))
+        return;
+    m_textScale = scale;
+    QSettings().setValue(QStringLiteral("textScale"), scale);
+    emit textScaleChanged();
+}
+
+namespace {
+
+/// Android's file picker hands out content:// addresses, which Qt opens by
+/// their full text; everywhere else the picker gives a plain file path.
+QString pathOf(const QUrl &file)
+{
+    return file.isLocalFile() ? file.toLocalFile() : file.toString();
+}
+
+} // namespace
 
 void SettingsVM::say(const QString &message)
 {
@@ -111,15 +137,16 @@ void SettingsVM::loadSample()
 
 void SettingsVM::exportTo(const QUrl &file)
 {
-    const QString path = file.toLocalFile();
-    say(m_service->exportTo(path) ? QStringLiteral("Saved to %1").arg(path)
-                                  : QStringLiteral("Could not write %1").arg(path));
+    const QString path = pathOf(file);
+    const QString shown = file.isLocalFile() ? path : QStringLiteral("the place you chose");
+    say(m_service->exportTo(path) ? QStringLiteral("Saved to %1").arg(shown)
+                                  : QStringLiteral("Could not write to %1").arg(shown));
 }
 
 void SettingsVM::importFrom(const QUrl &file)
 {
     QString error;
-    say(m_service->importFrom(file.toLocalFile(), &error)
+    say(m_service->importFrom(pathOf(file), &error)
             ? QStringLiteral("Imported. Your previous log was replaced.")
             : QStringLiteral("Could not import: %1").arg(error));
 }

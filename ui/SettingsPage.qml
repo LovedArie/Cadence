@@ -62,6 +62,24 @@ ScrollPage {
     }
 
     Card {
+        Heading { text: "Text size"; size: 17 }
+        Flow {
+            Layout.fillWidth: true
+            spacing: 8
+            Repeater {
+                model: [{ label: "Normal", value: 1.0 }, { label: "Large", value: 1.25 },
+                        { label: "Larger", value: 1.5 }, { label: "Largest", value: 2.0 }]
+                Chip {
+                    required property var modelData
+                    text: modelData.label
+                    selected: Math.abs(SettingsVM.textScale - modelData.value) < 0.01
+                    onClicked: SettingsVM.textScale = modelData.value
+                }
+            }
+        }
+    }
+
+    Card {
         Heading { text: "Your data"; size: 17 }
         Body { text: "Your log lives in one file on this device. Cadence has no account, no server and no trackers in this version."; size: Theme.small }
         AppButton { Layout.fillWidth: true; text: "Save a copy (JSON)…"; onClicked: exportDialog.open() }

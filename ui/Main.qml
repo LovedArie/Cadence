@@ -17,6 +17,14 @@ ApplicationWindow {
     readonly property bool setup: TodayVM.needsSetup
     readonly property string todayKey: TodayVM.todayKey
 
+    // Android's back button: leave the current tab before leaving the app.
+    onClosing: (close) => {
+        if (Qt.platform.os === "android" && !root.setup && root.currentTab !== 0) {
+            close.accepted = false
+            root.currentTab = 0
+        }
+    }
+
     function openDay(key) {
         LogVM.open(key)
         logSheet.open()
@@ -50,11 +58,15 @@ ApplicationWindow {
 
     footer: Rectangle {
         visible: !root.setup
-        implicitHeight: visible ? 58 : 0
+        // The bar's colour runs under the system's navigation buttons; its
+        // tabs stay above them.
+        readonly property real inset: SafeArea.margins.bottom
+        implicitHeight: visible ? 58 + inset : 0
         color: Theme.surface
         Rectangle { width: parent.width; height: 1; color: Theme.line }
         RowLayout {
             anchors.fill: parent
+            anchors.bottomMargin: parent.inset
             spacing: 0
             Repeater {
                 model: ["Today", "Calendar", "Insights", "Learn", "Settings"]
@@ -82,6 +94,10 @@ ApplicationWindow {
                     }
                     Text {
                         anchors.centerIn: parent
+                        width: parent.width - 6
+                        horizontalAlignment: Text.AlignHCenter
+                        fontSizeMode: Text.HorizontalFit // large text must still fit five tabs
+                        minimumPixelSize: 10
                         text: tab.modelData
                         color: tab.current ? Theme.accent : Theme.ink2
                         font.pixelSize: Theme.small

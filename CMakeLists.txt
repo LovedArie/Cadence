@@ -12,7 +12,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 # The app needs Qt 6; core/ and its tests need only a compiler. CI builds
 # both ways, so a core/ change can never quietly pick up a Qt dependency.
-option(CADENCE_BUILD_APP "Build the Qt Quick app (needs Qt 6.8+)" ON)
+option(CADENCE_BUILD_APP "Build the Qt Quick app (needs Qt 6.9+)" ON)
 option(CADENCE_BUILD_TESTS "Build the tests" ON)
 option(CADENCE_WERROR "Treat compiler warnings as errors" OFF)
 
@@ -35,8 +35,8 @@ endfunction()
 add_subdirectory(core)
 
 if(CADENCE_BUILD_APP)
-    find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2)
-    qt_standard_project_setup(REQUIRES 6.8)
+    find_package(Qt6 6.9 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2)
+    qt_standard_project_setup(REQUIRES 6.9)
     add_subdirectory(services)
     add_subdirectory(vm)
     add_subdirectory(ui)

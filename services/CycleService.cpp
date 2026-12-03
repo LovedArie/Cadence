@@ -125,10 +125,18 @@ void CycleService::eraseEverything()
 
 bool CycleService::exportTo(const QString &path)
 {
+    const QByteArray json = QJsonDocument(JsonCodec::toJson(m_log)).toJson(QJsonDocument::Indented);
+    // An Android content:// address cannot be renamed into place, which is
+    // how QSaveFile works; write it directly.
+    if (path.startsWith(QLatin1String("content:"))) {
+        QFile direct(path);
+        return direct.open(QIODevice::WriteOnly | QIODevice::Truncate)
+            && direct.write(json) == json.size();
+    }
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly))
         return false;
-    file.write(QJsonDocument(JsonCodec::toJson(m_log)).toJson(QJsonDocument::Indented));
+    file.write(json);
     return file.commit();
 }
 

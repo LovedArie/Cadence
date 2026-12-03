@@ -41,7 +41,7 @@ Drawer {
     Flickable {
         anchors.fill: parent
         contentWidth: width
-        contentHeight: column.implicitHeight + 48
+        contentHeight: column.implicitHeight + 48 + SafeArea.margins.bottom
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: ScrollBar {}

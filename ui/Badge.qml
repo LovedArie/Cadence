@@ -22,7 +22,7 @@ Rectangle {
         anchors.centerIn: parent
         text: badge.text
         color: badge.tone
-        font.pixelSize: 12
+        font.pixelSize: Math.round(12 * Theme.scale)
         font.weight: Font.Medium
     }
 }

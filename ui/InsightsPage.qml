@@ -33,7 +33,7 @@ ScrollPage {
                         text: fact.modelData.value
                         color: Theme.ink
                         font.family: Theme.display
-                        font.pixelSize: 20
+                        font.pixelSize: Math.round(20 * Theme.scale)
                         font.weight: Font.DemiBold
                     }
                 }

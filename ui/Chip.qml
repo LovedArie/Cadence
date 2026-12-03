@@ -27,7 +27,7 @@ T.AbstractButton {
         id: label
         text: (chip.selected ? "✓ " : "") + chip.text
         color: chip.selected ? Theme.on : Theme.ink
-        font.pixelSize: 15
+        font.pixelSize: Math.round(15 * Theme.scale)
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }
