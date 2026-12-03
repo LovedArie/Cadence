@@ -1,0 +1,65 @@
+# ui/ — the QML screens and the app executable.
+set_source_files_properties(Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
+qt_add_executable(Cadence WIN32 MACOSX_BUNDLE ${PROJECT_SOURCE_DIR}/src/main.cpp)
+target_compile_definitions(Cadence PRIVATE CADENCE_VERSION="${PROJECT_VERSION}")
+
+qt_add_qml_module(Cadence
+    URI Cadence
+    VERSION 1.0
+    QML_FILES
+        AppButton.qml
+        Badge.qml
+        Body.qml
+        CalendarPage.qml
+        Card.qml
+        Chip.qml
+        CycleRing.qml
+        Heading.qml
+        InsightsPage.qml
+        LearnPage.qml
+        LegendItem.qml
+        LogSheet.qml
+        Main.qml
+        ScrollPage.qml
+        SettingsPage.qml
+        SetupPage.qml
+        Theme.qml
+        TodayPage.qml
+        ToggleRow.qml
+)
+
+# The atlas bundle and the sample log travel inside the executable, so the
+# app reads no loose files and works the same on Android and WebAssembly.
+set(atlas_dir ${PROJECT_SOURCE_DIR}/data/atlas)
+set(atlas_files)
+foreach(name anatomy ancestry contraception cycle_days fertility glossary hormones
+             hormone_series life_stages phases sex_drive)
+    set(file ${atlas_dir}/data/${name}.json)
+    set_source_files_properties(${file} PROPERTIES QT_RESOURCE_ALIAS ${name}.json)
+    list(APPEND atlas_files ${file})
+endforeach()
+set_source_files_properties(${PROJECT_SOURCE_DIR}/data/cadence-glossary.json
+    PROPERTIES QT_RESOURCE_ALIAS cadence-glossary.json)
+set_source_files_properties(${atlas_dir}/SOURCES.md PROPERTIES QT_RESOURCE_ALIAS SOURCES.md)
+qt_add_resources(Cadence "atlas" PREFIX "/atlas" FILES
+    ${atlas_files}
+    ${PROJECT_SOURCE_DIR}/data/cadence-glossary.json
+    ${atlas_dir}/SOURCES.md
+)
+set_source_files_properties(${PROJECT_SOURCE_DIR}/tests/fixtures/maya.json
+    PROPERTIES QT_RESOURCE_ALIAS maya.json)
+qt_add_resources(Cadence "sample" PREFIX "/sample" FILES
+    ${PROJECT_SOURCE_DIR}/tests/fixtures/maya.json
+)
+
+target_link_libraries(Cadence PRIVATE
+    cadence_vm
+    Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2
+)
+cadence_set_warnings(Cadence)
+
+install(TARGETS Cadence
+    BUNDLE DESTINATION .
+    RUNTIME DESTINATION .
+)

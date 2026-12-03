@@ -1,0 +1,169 @@
+// Entry point: wires services → view models → QML (arc42 §5.1). No rule
+// lives here or in QML; this file only connects the layers.
+
+#include "services/AtlasLibrary.h"
+#include "services/CycleService.h"
+#include "services/JsonCodec.h"
+#include "services/JsonStore.h"
+#include "vm/CalendarModel.h"
+#include "vm/InsightsVM.h"
+#include "vm/LearnVM.h"
+#include "vm/LogVM.h"
+#include "vm/SettingsVM.h"
+#include "vm/TodayVM.h"
+
+#include <QCommandLineParser>
+#include <QDir>
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+#include <QQuickStyle>
+#include <QQuickWindow>
+#include <QStyleHints>
+#include <QTimer>
+
+#include <functional>
+#include <memory>
+#include <vector>
+
+using namespace cadence;
+
+namespace {
+
+/// Developer aid (`--grab <dir>`): saves a picture of every screen, then
+/// quits. Used by the smoke test, to check the UI without clicking through
+/// it, and for the README.
+void grabScreens(QQuickWindow *window, const QString &dir)
+{
+    QDir().mkpath(dir);
+    struct Shot {
+        const char *name;
+        std::function<void()> prepare;
+    };
+    const auto tab = [window](int index) { return [=] { window->setProperty("currentTab", index); }; };
+    const auto child = [window](const char *name) { return window->findChild<QObject *>(QLatin1String(name)); };
+    auto shots = std::make_shared<std::vector<Shot>>(std::vector<Shot>{
+        {"today", tab(0)},
+        {"today-2", [=] { if (auto *p = child("todayPage")) p->setProperty("contentY", 640); }},
+        {"today-3", [=] { if (auto *p = child("todayPage")) p->setProperty("contentY", 1280); }},
+        {"calendar", tab(1)},
+        {"insights", tab(2)},
+        {"learn", tab(3)},
+        {"learn-topic", [=] {
+             if (auto *p = child("learnPage")) {
+                 p->setProperty("view", 1);
+                 p->setProperty("sectionTitle", QStringLiteral("The pill"));
+                 p->setProperty("sectionId", QStringLiteral("pill"));
+             }
+         }},
+        {"settings", tab(4)},
+        {"log", [=] {
+             window->setProperty("currentTab", 0);
+             QMetaObject::invokeMethod(window, "openDay",
+                                       Q_ARG(QVariant, window->property("todayKey")));
+         }},
+    });
+    auto *timer = new QTimer(window);
+    auto step = std::make_shared<std::size_t>(0);
+    QObject::connect(timer, &QTimer::timeout, window, [=] {
+        const std::size_t index = *step / 2;
+        if (index >= shots->size()) {
+            QCoreApplication::quit();
+            return;
+        }
+        const Shot &shot = (*shots)[index];
+        if (*step % 2 == 0)
+            shot.prepare();
+        else
+            window->grabWindow().save(QDir(dir).filePath(QLatin1String(shot.name) + QStringLiteral(".png")));
+        ++*step;
+    });
+    timer->start(450);
+}
+
+} // namespace
+
+int main(int argc, char *argv[])
+{
+    QGuiApplication app(argc, argv);
+    QCoreApplication::setApplicationName(QStringLiteral("Cadence"));
+    QCoreApplication::setOrganizationName(QStringLiteral("Cadence"));
+    QCoreApplication::setApplicationVersion(QStringLiteral(CADENCE_VERSION));
+    // One look on every platform, drawn by our own QML (ADR-011).
+    QQuickStyle::setStyle(QStringLiteral("Basic"));
+
+    QCommandLineParser args;
+    args.setApplicationDescription(QStringLiteral("Cadence — a cycle calendar"));
+    args.addHelpOption();
+    args.addVersionOption();
+    const QCommandLineOption dataOption(QStringLiteral("data"),
+        QStringLiteral("Use this data file instead of the default."), QStringLiteral("file"));
+    const QCommandLineOption sampleOption(QStringLiteral("sample"),
+        QStringLiteral("Show the sample data. Nothing is read from or written to disk."));
+    const QCommandLineOption todayOption(QStringLiteral("today"),
+        QStringLiteral("Pretend today is this date (YYYY-MM-DD)."), QStringLiteral("date"));
+    const QCommandLineOption grabOption(QStringLiteral("grab"),
+        QStringLiteral("Save a picture of every screen into this folder, then quit."),
+        QStringLiteral("dir"));
+    const QCommandLineOption themeOption(QStringLiteral("theme"),
+        QStringLiteral("Force the light or dark look instead of following the system."),
+        QStringLiteral("light|dark"));
+    args.addOptions({dataOption, sampleOption, todayOption, grabOption, themeOption});
+    args.process(app);
+
+    if (args.value(themeOption) == QLatin1String("light"))
+        QGuiApplication::styleHints()->setColorScheme(Qt::ColorScheme::Light);
+    else if (args.value(themeOption) == QLatin1String("dark"))
+        QGuiApplication::styleHints()->setColorScheme(Qt::ColorScheme::Dark);
+
+    std::unique_ptr<JsonStore> store;
+    if (!args.isSet(sampleOption))
+        store = std::make_unique<JsonStore>(args.isSet(dataOption) ? args.value(dataOption)
+                                                                   : JsonStore::defaultPath());
+    CycleService service(std::move(store));
+    Date today;
+    if (args.isSet(todayOption) && Date::fromKey(args.value(todayOption).toStdString(), today))
+        service.setToday(today);
+    service.start();
+    if (args.isSet(sampleOption))
+        service.loadSample();
+
+    const AtlasLibrary atlas;
+    for (const QString &problem : atlas.errors())
+        qWarning("atlas: %s", qPrintable(problem));
+
+    TodayVM todayVm(&service, &atlas);
+    CalendarModel calendarVm(&service);
+    LogVM logVm(&service);
+    InsightsVM insightsVm(&service);
+    LearnVM learnVm(&service, &atlas);
+    SettingsVM settingsVm(&service);
+
+    const char *const uri = "Cadence.Backend";
+    qmlRegisterSingletonInstance(uri, 1, 0, "TodayVM", &todayVm);
+    qmlRegisterSingletonInstance(uri, 1, 0, "CalendarVM", &calendarVm);
+    qmlRegisterSingletonInstance(uri, 1, 0, "LogVM", &logVm);
+    qmlRegisterSingletonInstance(uri, 1, 0, "InsightsVM", &insightsVm);
+    qmlRegisterSingletonInstance(uri, 1, 0, "LearnVM", &learnVm);
+    qmlRegisterSingletonInstance(uri, 1, 0, "SettingsVM", &settingsVm);
+
+    // A phone left open overnight must not keep showing yesterday.
+    QTimer midnight;
+    QObject::connect(&midnight, &QTimer::timeout, &service, [&] {
+        if (!args.isSet(todayOption))
+            service.setToday(toDate(QDate::currentDate()));
+    });
+    midnight.start(60 * 1000);
+
+    QQmlApplicationEngine engine;
+    QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
+                     [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
+    engine.loadFromModule("Cadence", "Main");
+    if (engine.rootObjects().isEmpty())
+        return 1;
+
+    if (args.isSet(grabOption)) {
+        if (auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst()))
+            grabScreens(window, args.value(grabOption));
+    }
+    return app.exec();
+}
