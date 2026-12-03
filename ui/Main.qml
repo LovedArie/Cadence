@@ -19,7 +19,7 @@ ApplicationWindow {
 
     // Android's back button: leave the current tab before leaving the app.
     onClosing: (close) => {
-        if (Qt.platform.os === "android" && !root.setup && root.currentTab !== 0) {
+        if (Qt.platform.os === "android" && !root.setup && !LockVM.locked && root.currentTab !== 0) {
             close.accepted = false
             root.currentTab = 0
         }
@@ -34,14 +34,31 @@ ApplicationWindow {
         termPopup.open()
     }
 
+    // While locked nothing of the app exists on screen, for eyes, touch or
+    // a screen reader.
+    Connections {
+        target: LockVM
+        function onChanged() {
+            if (LockVM.locked) {
+                logSheet.close()
+                termPopup.close()
+            }
+        }
+    }
+    LockScreen {
+        anchors.fill: parent
+        z: 10
+        visible: LockVM.locked
+    }
+
     SetupPage {
         anchors.fill: parent
-        visible: root.setup
+        visible: root.setup && !LockVM.locked
     }
 
     StackLayout {
         anchors.fill: parent
-        visible: !root.setup
+        visible: !root.setup && !LockVM.locked
         currentIndex: root.currentTab
 
         TodayPage {
@@ -57,7 +74,7 @@ ApplicationWindow {
     }
 
     footer: Rectangle {
-        visible: !root.setup
+        visible: !root.setup && !LockVM.locked
         // The bar's colour runs under the system's navigation buttons; its
         // tabs stay above them.
         readonly property real inset: SafeArea.margins.bottom

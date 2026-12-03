@@ -3,6 +3,7 @@
 qt_add_executable(app_tests
     AtlasTests.cpp
     GoldenTests.cpp
+    LockTests.cpp
     StoreTests.cpp
     ViewModelTests.cpp
     main.cpp

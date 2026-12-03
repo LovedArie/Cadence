@@ -1,6 +1,7 @@
 // Entry point: wires services → view models → QML (arc42 §5.1). No rule
 // lives here or in QML; this file only connects the layers.
 
+#include "services/AppLock.h"
 #include "services/AtlasLibrary.h"
 #include "services/CycleService.h"
 #include "services/JsonCodec.h"
@@ -8,6 +9,7 @@
 #include "vm/CalendarModel.h"
 #include "vm/InsightsVM.h"
 #include "vm/LearnVM.h"
+#include "vm/LockVM.h"
 #include "vm/LogVM.h"
 #include "vm/SettingsVM.h"
 #include "vm/TodayVM.h"
@@ -18,6 +20,7 @@
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QSettings>
 #include <QStyleHints>
 #include <QTimer>
 
@@ -32,7 +35,7 @@ namespace {
 /// Developer aid (`--grab <dir>`): saves a picture of every screen, then
 /// quits. Used by the smoke test, to check the UI without clicking through
 /// it, and for the README.
-void grabScreens(QQuickWindow *window, const QString &dir)
+void grabScreens(QQuickWindow *window, const QString &dir, LockVM *lock)
 {
     QDir().mkpath(dir);
     struct Shot {
@@ -60,6 +63,12 @@ void grabScreens(QQuickWindow *window, const QString &dir)
              window->setProperty("currentTab", 0);
              QMetaObject::invokeMethod(window, "openDay",
                                        Q_ARG(QVariant, window->property("todayKey")));
+         }},
+        // Last: the lock screen. In sample mode the PIN lives in a
+        // throw-away preferences file.
+        {"lock", [=] {
+             lock->setPin(QStringLiteral("1234"));
+             lock->lockNow();
          }},
     });
     auto *timer = new QTimer(window);
@@ -140,6 +149,19 @@ int main(int argc, char *argv[])
     LearnVM learnVm(&service, &atlas);
     SettingsVM settingsVm(&service);
 
+    // The lock belongs to this device, not to her log: its PIN hash lives
+    // in the device's preferences. Sample mode never locks.
+    QSettings preferences;
+    QSettings noPreferences(QDir::temp().filePath(QStringLiteral("cadence-sample.ini")),
+                            QSettings::IniFormat);
+    noPreferences.clear();
+    AppLock appLock(args.isSet(sampleOption) ? &noPreferences : &preferences);
+    LockVM lockVm(&appLock, &service);
+    QObject::connect(&app, &QGuiApplication::applicationStateChanged, &lockVm,
+                     [&lockVm](Qt::ApplicationState state) {
+                         lockVm.setActive(state == Qt::ApplicationActive);
+                     });
+
     const char *const uri = "Cadence.Backend";
     qmlRegisterSingletonInstance(uri, 1, 0, "TodayVM", &todayVm);
     qmlRegisterSingletonInstance(uri, 1, 0, "CalendarVM", &calendarVm);
@@ -147,6 +169,7 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance(uri, 1, 0, "InsightsVM", &insightsVm);
     qmlRegisterSingletonInstance(uri, 1, 0, "LearnVM", &learnVm);
     qmlRegisterSingletonInstance(uri, 1, 0, "SettingsVM", &settingsVm);
+    qmlRegisterSingletonInstance(uri, 1, 0, "LockVM", &lockVm);
 
     // A phone left open overnight must not keep showing yesterday.
     QTimer midnight;
@@ -171,7 +194,7 @@ int main(int argc, char *argv[])
     }
     if (args.isSet(grabOption)) {
         if (auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst()))
-            grabScreens(window, args.value(grabOption));
+            grabScreens(window, args.value(grabOption), &lockVm);
     }
     return app.exec();
 }

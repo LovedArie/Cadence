@@ -4,6 +4,7 @@ qt_add_library(cadence_vm STATIC
     CalendarModel.cpp CalendarModel.h
     InsightsVM.cpp InsightsVM.h
     LearnVM.cpp LearnVM.h
+    LockVM.cpp LockVM.h
     LogVM.cpp LogVM.h
     SettingsVM.cpp SettingsVM.h
     TodayVM.cpp TodayVM.h

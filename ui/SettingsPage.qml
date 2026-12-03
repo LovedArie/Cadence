@@ -62,6 +62,20 @@ ScrollPage {
     }
 
     Card {
+        Heading { text: "App lock"; size: 17 }
+        Body {
+            text: LockVM.enabled
+                ? "On. Cadence asks for your PIN when it opens and after a minute in the background."
+                : "Off. A PIN keeps Cadence closed to someone holding your unlocked phone."
+            size: Theme.small
+        }
+        Body { text: "The lock guards the screen. It does not encrypt the file your log is kept in, and a forgotten PIN cannot be recovered."; muted: true; size: Theme.tiny }
+        AppButton { Layout.fillWidth: true; visible: !LockVM.enabled; text: "Set a PIN…"; onClicked: pinPopup.start(false) }
+        AppButton { Layout.fillWidth: true; visible: LockVM.enabled; text: "Lock now"; onClicked: LockVM.lockNow() }
+        AppButton { Layout.fillWidth: true; visible: LockVM.enabled; text: "Remove the PIN…"; onClicked: pinPopup.start(true) }
+    }
+
+    Card {
         Heading { text: "Text size"; size: 17 }
         Flow {
             Layout.fillWidth: true
@@ -96,7 +110,7 @@ ScrollPage {
 
     Card {
         Heading { text: "Not in this version yet"; size: 17 }
-        Body { text: "Sharing with another person, the optional account with encrypted sync, the app lock, reminders and the clinician report are designed but not built. Nothing leaves this device."; size: Theme.small }
+        Body { text: "Sharing with another person, the optional account with encrypted sync, reminders and the clinician report are designed but not built. Nothing leaves this device."; size: Theme.small }
     }
 
     Card {
@@ -121,6 +135,55 @@ ScrollPage {
         nameFilters: ["JSON files (*.json)"]
         currentFolder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
         onAccepted: SettingsVM.importFrom(selectedFile)
+    }
+
+    Popup {
+        id: pinPopup
+        property bool removing: false
+        property string problem
+        function start(remove) {
+            removing = remove
+            problem = ""
+            first.text = ""
+            second.text = ""
+            open()
+            first.forceActiveFocus()
+        }
+        function finish() {
+            if (removing) {
+                if (LockVM.removePin(first.text)) close()
+                else { problem = LockVM.message; first.text = "" }
+            } else if (first.text !== second.text) {
+                problem = "The two PINs are not the same."
+            } else if (LockVM.setPin(first.text)) {
+                close()
+            }
+        }
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 48, 380)
+        modal: true
+        padding: 20
+        background: Rectangle { color: Theme.surface; radius: 16; border.color: Theme.line }
+        contentItem: ColumnLayout {
+            spacing: 12
+            Heading { text: pinPopup.removing ? "Remove the PIN" : "Set a PIN" }
+            Body { text: pinPopup.removing ? "Enter your PIN to switch the lock off." : "4 to 8 digits. Choose one you will remember: it cannot be recovered."; size: Theme.small }
+            PinField { id: first; Layout.fillWidth: true; label: "PIN" }
+            PinField { id: second; Layout.fillWidth: true; label: "PIN again"; visible: !pinPopup.removing; onAccepted: pinPopup.finish() }
+            Body { visible: text.length > 0; text: pinPopup.problem; size: Theme.small; Accessible.role: Accessible.AlertMessage }
+            RowLayout {
+                Layout.alignment: Qt.AlignRight
+                spacing: 8
+                AppButton { text: "Cancel"; onClicked: pinPopup.close() }
+                AppButton {
+                    kind: "primary"
+                    text: pinPopup.removing ? "Remove" : "Set PIN"
+                    enabled: LockVM.acceptable(first.text) && (pinPopup.removing || LockVM.acceptable(second.text))
+                    onClicked: pinPopup.finish()
+                }
+            }
+        }
     }
 
     component Confirm: Popup {

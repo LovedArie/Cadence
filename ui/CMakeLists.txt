@@ -36,8 +36,10 @@ qt_add_qml_module(Cadence
         InsightsPage.qml
         LearnPage.qml
         LegendItem.qml
+        LockScreen.qml
         LogSheet.qml
         Main.qml
+        PinField.qml
         ScrollPage.qml
         SettingsPage.qml
         SetupPage.qml
