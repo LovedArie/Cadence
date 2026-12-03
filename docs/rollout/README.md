@@ -16,8 +16,8 @@
 
 | Part | State |
 |---|---|
-| Server (`cadence-server`) | Built: sealed snapshots and invite hand-offs, no accounts. Follows the contract (rule 5). **Not on the box yet** |
-| Android | Signed APK with OpenSSL inside; installs over USB. **Not published yet** |
+| Server (`cadence-server`) | **Live** at `https://cadence.perryouy.com` since 2026-12-03: sealed snapshots and invite hand-offs, no accounts. Follows the contract (rule 5) |
+| Android | Signed APK with OpenSSL inside, at `https://cadence.perryouy.com/download/cadence.apk`. No GitHub release yet, so it has one home, not two |
 | Windows | Zip in `dist/` |
 | iPhone / web | **No web build yet**: [05](05_iphone_web.md) does not apply |
 | Accounts, sync between her own devices | Not built. So: no invite code for the server, no "log in" checks |
@@ -58,7 +58,7 @@ names, so the commands work as you paste them.
 | Variable | Meaning | Example | This project |
 |---|---|---|---|
 | `APP` | Short name: lowercase, no spaces. Names the service, its user, its folders and its subdomain. | `myapp` | `cadence` (the server is `cadence-server`) |
-| `PORT` | Loopback port. **Unique on the box.** [03 step 1](03_add_app_to_server.md#1-pick-the-name-and-the-port) finds a free one. | `8082` | `8083` proposed (on the box: `8080` TickTimer, `8081` Financio, `8082` IronLog). Ask the box first |
+| `PORT` | Loopback port. **Unique on the box.** [03 step 1](03_add_app_to_server.md#1-pick-the-name-and-the-port) finds a free one. | `8082` | `8083` (on the box: `8080` TickTimer, `8081` Financio, `8082` IronLog) |
 | `DOMAIN` | Your domain | `example.com` | `perryouy.com` → `https://cadence.perryouy.com` |
 | `SERVER` | The box's IP address | `203.0.113.10` | the box TickTimer and IronLog run on (`nslookup ironlog.perryouy.com`) |
 | `PKG` | Android package id. | `org.myapp.app` | `app.cadence.calendar` (`ui/CMakeLists.txt`) |
@@ -119,6 +119,7 @@ One row per deploy. This is how you'll know, months later, what is live.
 | Date | Version | What went where | Proof (what you measured) | Notes |
 |---|---|---|---|---|
 | 2026-12-03 | 0.1.0 | Nothing on the box yet. Local proof only ([01](01_prove_it_locally.md) §1–2): server alone under `curl`; phone ↔ desktop through the server on the PC | `/version` → `0.1.0`; every code as expected; stop → empty data folder; APK holds `libssl_3.so` + `libcrypto_3.so` | Next: 03 |
+| 2026-12-03 | 0.1.0 (`94a0ca5`) | First deploy. Server built on the box with `-DSERVER_ONLY=ON` (its Qt: 6.10.2) → `/usr/local/bin/cadence-server`; `cadence.service` on `127.0.0.1:8083`; `/etc/caddy/sites/cadence.caddy`; `app-backup@cadence.timer`; APK → `/var/www/cadence/cadence.apk` | `https://cadence.perryouy.com/version` → `0.1.0`; port 8083 from outside: refused; `ss` shows `127.0.0.1:8083`; certificate obtained; backup written and restored to a scratch folder; served APK hash = built APK hash (`df749b3f…`); the whole path ([03 §9b](03_add_app_to_server.md#9b-cadence-only-the-whole-path-once)): Galaxy S21 Ultra → desktop app over https, same six check words on both, snapshot on the box unreadable, stop → data folder empty → "Not shared right now"; the journal holds the start-up line and no request | Tried with sample data, not a real log. TickTimer and IronLog answered `/version` before and after. Financio answers 404 on `/version`, on loopback too: it was so before this deploy. The Caddyfile from before is kept on the box as `/root/Caddyfile.before-cadence` |
 
 ---
 

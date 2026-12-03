@@ -98,9 +98,9 @@ random logs (Q10).
   the stub server: invite, accept, matching fingerprints, the chosen
   layers only, stop → empty server folder → "Not shared right now".
   **Not built:** background publishing on Android (it publishes when
-  the app opens). **Not done:** the server on the box
-  (`docs/rollout/03`); until then no https path has been tried from
-  the phone, though the APK now carries OpenSSL for it.
+  the app opens). **Deployed 2026-12-03** (`docs/rollout/README.md`,
+  deploy log): the same flow, phone → desktop, over https through the
+  server on the box.
 - **Revisit if:** testers need same-day period notices — then add an
   opt-in "tell Alex when my period starts" event, still sealed.
 

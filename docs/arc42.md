@@ -287,16 +287,16 @@ The standard pattern from the template ([ADR-002](adr/ADR-002-deploy-behind-cadd
 
 | Item | Value |
 |---|---|
-| Hostname | `cadence.<domain>` (A record → box; DNS on Cloudflare) |
-| Caddy | `/etc/caddy/sites/cadence.caddy`: API → `127.0.0.1:8083`; `/app/` → web app; `/download/` → APK |
+| Hostname | `cadence.perryouy.com` (A record → box; DNS on Cloudflare, DNS only) |
+| Caddy | `/etc/caddy/sites/cadence.caddy`: API → `127.0.0.1:8083`; `/download/` → APK (`/app/` comes with the web build) |
 | Service | `/etc/systemd/system/cadence.service`, user `cadence`, `--bind 127.0.0.1 --port 8083 --data /var/lib/cadence` |
 | Data | `/var/lib/cadence/…` — ciphertext only; all writes atomic (`QSaveFile`) |
 | Backups | `app-backup@cadence.timer`, nightly 03:00 → `/var/backups/cadence`, 30 days. Backups hold only ciphertext |
 
-Port 8083 is a proposal: on the box TickTimer has 8080, Financio 8081
-and IronLog 8082; check `ss -ltnp` first. **Not deployed yet**: the
-steps and the deploy log are in [`rollout/`](rollout/README.md). There
-is no web build, so no `/app/` yet.
+**Live since 2026-12-03** (TickTimer has 8080 on the same box, Financio
+8081, IronLog 8082). The steps and the deploy log, with what was
+measured, are in [`rollout/`](rollout/README.md). There is no web
+build, so no `/app/` yet.
 
 What the server does for itself, since there are no accounts to hold
 anyone to: 120 requests a minute and 20 new shares or invites an hour
@@ -309,7 +309,7 @@ no request ever logged.
 
 | Platform | Artifact | Distribution |
 |---|---|---|
-| Android | Signed APK | `https://cadence.<domain>/download/` **and** GitHub release |
+| Android | Signed APK | `https://cadence.perryouy.com/download/cadence.apk`; a GitHub release when there is one |
 | iPhone / browsers | Qt WebAssembly bundle | `https://cadence.<domain>/app/` |
 | Windows | Zip | GitHub release |
 
@@ -702,7 +702,6 @@ Full register: [05_RiskList.md](05_RiskList.md). The top ones:
 | The server reads one request per connection and has no accounts; limits are per address, so many people behind one address share them | Small, and enough behind Caddy for a handful of users | If real use hits the limits, or with UC-17 (accounts) |
 | Sharing pairs phones by invite code, with no account behind it | Accounts are not built | With UC-17: bind shares to accounts too |
 | Her sharing keys and the Viewer's cached view sit in a plain file beside the log | Same as the log itself | With the vault (`VaultSync`) |
-| The Android app cannot reach an https server yet | Qt for Android ships without OpenSSL | Before the first real server: bundle OpenSSL, test on the phone |
 | Snapshots are published when the app opens, not in the background | Needs an Android worker | If Viewers see stale days in practice |
 | No tombstones or per-day merge in `CycleLog` (§8.2) | Nothing syncs yet | With `VaultSync` |
 | Smoke test checks that screens load, not how they look | Off-screen rendering has no fonts on Windows | When a UI regression gets through |

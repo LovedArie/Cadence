@@ -25,7 +25,7 @@ ss -ltn | grep '127.0.0.1:'
 grep -h reverse_proxy /etc/caddy/sites/*.caddy
 ```
 
-- [ ] Pick a port neither command shows. Cadence proposes `8083`
+- [ ] Pick a port neither command shows. Cadence took `8083`
       (TickTimer `8080`, Financio `8081`, IronLog `8082`).
 - [ ] Write `APP` and `PORT` into the [values table](README.md#your-values).
 
@@ -56,13 +56,12 @@ The server is compiled **on the box**, so the CPU type never matters.
 
 ```sh
 apt install -y build-essential cmake git qt6-base-dev   # Qt Core + Network: all the server needs
-git clone git@github.com:LovedArie/Cadence.git ~/$APP
+git clone https://github.com/LovedArie/Cadence.git ~/$APP
 ```
 
-The repository is private: the box needs a way to read it. Either a
-**deploy key** (on the box: `ssh-keygen -t ed25519 -f ~/.ssh/cadence_deploy`,
-then add the `.pub` under the repository's *Settings → Deploy keys*,
-read-only), or skip `git` and copy the source up from your PC:
+The repository is public, so the box reads it without a key. Should it
+ever be private again: a read-only **deploy key**, or skip `git` and
+copy the source up from your PC:
 
 ```powershell
 git archive --format=tar.gz -o cadence-src.tar.gz HEAD

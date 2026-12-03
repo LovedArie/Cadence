@@ -92,10 +92,9 @@ clinician (UC-08) as one self-contained HTML file, and sharing
 desktop app through the server on a PC. The server now follows the
 box's contract (`--bind`, `--port`, `--data`, `/version`), limits what
 one client can do, and builds alone with `-DSERVER_ONLY=ON`; the APK
-carries OpenSSL. Putting it on the box is `docs/rollout/03`.
+carries OpenSSL. It went on the box on 2026-12-03 (`docs/rollout/`, deploy log).
 
-Left for E2: the anatomy drawings, a server fit for the internet (TLS,
-limits, deployment), OpenSSL in the Android build, accounts and sync merge with
+Left for E2: the anatomy drawings, accounts and sync merge with
 tombstones (§8.2), biometric unlock, reminders on Windows, and a
 screen-reader pass (§8.14).
 Iteration plan written at the end of E1.

@@ -91,7 +91,7 @@ You need any repo made from this template on the box (for `deploy/`):
 **On the box**
 
 ```sh
-git clone git@github.com:LovedArie/Cadence.git ~/deploy-source    # any repo made from this template
+git clone https://github.com/LovedArie/Cadence.git ~/deploy-source    # any repo made from this template
 cd ~/deploy-source
 ```
 

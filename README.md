@@ -11,7 +11,8 @@ Android APK and iPhone web app planned.
 > Settings) and CI exist. The C++ core matches the prototype on the golden
 > fixture **to the day**. App lock, reminders, the clinician page and a
 > signed Android build exist too, and so do sharing and its server.
-> **Not deployed yet:** the server ([runbook](docs/rollout/README.md)).
+> The server is live at `https://cadence.perryouy.com`
+> ([runbook and deploy log](docs/rollout/README.md)).
 > **Not built yet:** the
 > account and encrypted sync, and the web build
 > ([06_IterationPlan](docs/06_IterationPlan.md)).
@@ -39,7 +40,8 @@ the clinician page and sharing work in the app. Sharing is off until a
 server address is typed on the Share screen; until then nothing is sent.
 The server (`cadence-server`, built with the app) stores only sealed
 copies; it runs behind Caddy, which adds TLS
-([`docs/rollout/`](docs/rollout/README.md)). It is not on a box yet. Sync
+([`docs/rollout/`](docs/rollout/README.md)); the one to type is
+`https://cadence.perryouy.com`. Sync
 between her own devices is not built.
 
 **Try sharing on one PC:** start `build/cadence-server.exe`, then two
