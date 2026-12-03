@@ -69,13 +69,8 @@ class PackageAndroidTests(unittest.TestCase):
     def test_env_file_parsing(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / ".env"
-            path.write_text('# note
-ANDROID_KEY_ALIAS = mykey
-'
-                            'ANDROID_KEYSTORE_PASSWORD="p=ss word"
-EMPTY=
-not a line
-',
+            path.write_text('# note\nANDROID_KEY_ALIAS = mykey\n'
+                            'ANDROID_KEYSTORE_PASSWORD="p=ss word"\nEMPTY=\nnot a line\n',
                             encoding="utf-8")
             values = package_android.read_env_file(path)
         self.assertEqual(values, {"ANDROID_KEY_ALIAS": "mykey",
