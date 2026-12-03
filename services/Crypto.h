@@ -43,6 +43,18 @@ public:
         QByteArray loginKey;
     };
 
+    /// What both phones derive from an invite code (ADR-006): where the
+    /// hand-off sits on the server, the key that locks it, and the token
+    /// that lets them (and no one without the code) read and answer it.
+    struct InviteKeys {
+        QByteArray mailbox; ///< 16 bytes
+        QByteArray key;
+        QByteArray token;
+    };
+    /// Argon2id over the code, so a short code is slow to guess. `cheap`
+    /// is for tests only; both sides must use the same setting.
+    static std::optional<InviteKeys> fromInvite(const QString &code, bool cheap = false);
+
     /// Must succeed once before anything else is used.
     static bool start();
 

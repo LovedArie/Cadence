@@ -45,23 +45,37 @@ public:
         Done,
         NotShared, ///< nothing there: stopped, paused, expired or never shared
         Refused,   ///< the server did not accept this write
+        Taken,     ///< already there: an invite that was answered or made before
         Failed,    ///< no answer, or one this app does not understand
     };
     using Reply = std::function<void(Outcome, const QByteArray &)>;
 
     explicit ShareClient(const QUrl &server, QObject *parent = nullptr);
+    void setServer(const QUrl &server) { m_server = server; }
+    QUrl server() const { return m_server; }
+    /// Requests sent and not yet answered.
+    int pending() const { return m_pending; }
 
     void publish(const Share &share, const QByteArray &sealed, Reply reply);
     void fetch(const QByteArray &shareId, Reply reply);
     /// Stop sharing: the server's copy is deleted at once.
     void stop(const Share &share, Reply reply);
+    /// The same, when only the id and token are left (a queued stop).
+    void stop(const QByteArray &shareId, const QByteArray &writeToken, Reply reply);
+
+    // --- Invite hand-off: `part` is "offer" or "answer" ---
+    void putInvite(const Crypto::InviteKeys &invite, const char *part, const QByteArray &locked, Reply reply);
+    void getInvite(const Crypto::InviteKeys &invite, const char *part, Reply reply);
+    void dropInvite(const Crypto::InviteKeys &invite, Reply reply);
 
 private:
-    QNetworkRequest request(const QByteArray &shareId) const;
+    QNetworkRequest request(const QString &path) const;
+    QNetworkRequest inviteRequest(const Crypto::InviteKeys &invite, const char *part) const;
     void finish(QNetworkReply *reply, Reply done);
 
     QUrl m_server;
     QNetworkAccessManager m_network;
+    int m_pending = 0;
 };
 
 } // namespace cadence

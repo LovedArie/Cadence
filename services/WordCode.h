@@ -26,6 +26,9 @@ public:
     /// unknown word or a failed checksum is not.
     std::optional<QByteArray> fromWords(const QString &typed) const;
 
+    /// A fresh invite code: six random words (66 bits).
+    QString inviteCode() const;
+
     /// Six words that are the same on both phones only when both hold the
     /// same two public keys, whoever computes them.
     QStringList fingerprint(const QByteArray &publicKeyA, const QByteArray &publicKeyB) const;

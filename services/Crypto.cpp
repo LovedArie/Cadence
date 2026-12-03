@@ -14,6 +14,7 @@ unsigned char *out(QByteArray &b) { return reinterpret_cast<unsigned char *>(b.d
 /// 8-byte labels that keep keys for different jobs apart (crypto_kdf).
 const char kPasswordContext[crypto_kdf_CONTEXTBYTES + 1] = "CadPass_";
 const char kRecoveryContext[crypto_kdf_CONTEXTBYTES + 1] = "CadRecov";
+const char kInviteContext[crypto_kdf_CONTEXTBYTES + 1] = "CadInvit";
 constexpr quint64 kWrapKeyId = 1;
 constexpr quint64 kLoginKeyId = 2;
 
@@ -116,6 +117,32 @@ std::optional<Crypto::PasswordKeys> Crypto::fromPassword(const QString &password
     keys.loginKey.resize(kKeyBytes);
     crypto_kdf_derive_from_key(out(keys.wrapKey), kKeyBytes, kWrapKeyId, kPasswordContext, in(master));
     crypto_kdf_derive_from_key(out(keys.loginKey), kKeyBytes, kLoginKeyId, kPasswordContext, in(master));
+    wipe(master);
+    return keys;
+}
+
+std::optional<Crypto::InviteKeys> Crypto::fromInvite(const QString &code, bool cheap)
+{
+    // The salt is fixed: the two phones share nothing but the code.
+    Stretch stretch = cheap ? testStretch() : newStretch();
+    stretch.salt = hash("cadence-invite-v1").left(crypto_pwhash_SALTBYTES);
+    const QString tidy = code.toLower().simplified();
+    if (tidy.isEmpty())
+        return std::nullopt;
+    QByteArray text = tidy.toUtf8();
+    QByteArray master(crypto_kdf_KEYBYTES, Qt::Uninitialized);
+    if (crypto_pwhash(out(master), static_cast<unsigned long long>(master.size()), text.constData(),
+                      static_cast<unsigned long long>(text.size()), in(stretch.salt),
+                      stretch.operations, static_cast<size_t>(stretch.memoryBytes),
+                      crypto_pwhash_ALG_ARGON2ID13) != 0)
+        return std::nullopt;
+    InviteKeys keys;
+    keys.mailbox.resize(16);
+    keys.key.resize(kKeyBytes);
+    keys.token.resize(kKeyBytes);
+    crypto_kdf_derive_from_key(out(keys.mailbox), 16, 1, kInviteContext, in(master));
+    crypto_kdf_derive_from_key(out(keys.key), kKeyBytes, 2, kInviteContext, in(master));
+    crypto_kdf_derive_from_key(out(keys.token), kKeyBytes, 3, kInviteContext, in(master));
     wipe(master);
     return keys;
 }

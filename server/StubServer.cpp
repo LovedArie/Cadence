@@ -1,6 +1,7 @@
 #include "StubServer.h"
 
 #include <QCryptographicHash>
+#include <QDateTime>
 #include <QFile>
 #include <QSaveFile>
 #include <QTcpSocket>
@@ -13,6 +14,19 @@ namespace cadence {
 namespace {
 
 const QByteArray kRoute = "/v1/snapshots/";
+const QByteArray kInviteRoute = "/v1/invites/";
+
+QByteArray readAll(const QString &path)
+{
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+}
+
+bool writeAll(const QString &path, const QByteArray &bytes)
+{
+    QSaveFile f(path);
+    return f.open(QIODevice::WriteOnly) && f.write(bytes) == bytes.size() && f.commit();
+}
 
 bool isShareId(const QByteArray &id)
 {
@@ -30,6 +44,7 @@ const char *reason(int status)
     case 403: return "Forbidden";
     case 404: return "Not Found";
     case 405: return "Method Not Allowed";
+    case 409: return "Conflict";
     case 413: return "Payload Too Large";
     case 500: return "Internal Server Error";
     default: return "Error";
@@ -108,7 +123,7 @@ void StubServer::accept()
                 const QByteArray value = lines[i].mid(colon + 1).trimmed();
                 if (name == "content-length")
                     length = value.toLongLong();
-                else if (name == "x-cadence-write-token")
+                else if (name == "x-cadence-write-token" || name == "x-cadence-invite-token")
                     request.token = value;
             }
             if (length < 0 || length > kMaxBodyBytes) {
@@ -123,8 +138,74 @@ void StubServer::accept()
     }
 }
 
+qint64 StubServer::now() const
+{
+    return m_clock ? m_clock() : QDateTime::currentSecsSinceEpoch();
+}
+
+StubServer::Response StubServer::handleInvite(const Request &request)
+{
+    const QList<QByteArray> parts = request.path.mid(kInviteRoute.size()).split('/');
+    const QByteArray id = parts.value(0);
+    const QByteArray what = parts.value(1);
+    if (!isShareId(id) || parts.size() > 2 || (!what.isEmpty() && what != "offer" && what != "answer"))
+        return {400, {}};
+    const QString bound = file(id, ".invite"); // token hash, then the time it was made
+    const QString offer = file(id, ".offer");
+    const QString answer = file(id, ".answer");
+    const auto forget = [&] {
+        QFile::remove(offer);
+        QFile::remove(answer);
+        QFile::remove(bound);
+    };
+
+    const QList<QByteArray> record = readAll(bound).split(' ');
+    const bool exists = record.size() == 2;
+    if (exists && now() - record[1].toLongLong() >= kInviteSeconds) {
+        forget();
+        return {404, {}};
+    }
+    if (request.token.isEmpty() || (exists && record[0] != tokenHash(request.token)))
+        return {403, {}};
+
+    if (what.isEmpty()) {
+        if (request.method != "DELETE")
+            return {405, {}};
+        forget();
+        return {204, {}};
+    }
+    if (request.method == "GET") {
+        // Once answered, the offer has done its work.
+        if (!exists || (what == "offer" && QFile::exists(answer)))
+            return {404, {}};
+        const QByteArray body = readAll(what == "offer" ? offer : answer);
+        return body.isEmpty() ? Response{404, {}} : Response{200, body};
+    }
+    if (request.method != "PUT")
+        return {405, {}};
+    if (request.body.isEmpty())
+        return {400, {}};
+    if (request.body.size() > kMaxInviteBytes)
+        return {413, {}};
+    if (what == "offer") {
+        if (exists)
+            return {409, {}};
+        if (!writeAll(bound, tokenHash(request.token) + ' ' + QByteArray::number(now()))
+            || !writeAll(offer, request.body))
+            return {500, {}};
+        return {204, {}};
+    }
+    if (!exists)
+        return {404, {}};
+    if (QFile::exists(answer)) // one use
+        return {409, {}};
+    return writeAll(answer, request.body) ? Response{204, {}} : Response{500, {}};
+}
+
 StubServer::Response StubServer::handle(const Request &request)
 {
+    if (request.path.startsWith(kInviteRoute))
+        return handleInvite(request);
     if (!request.path.startsWith(kRoute))
         return {404, {}};
     const QByteArray id = request.path.mid(kRoute.size());

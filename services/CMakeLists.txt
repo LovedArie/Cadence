@@ -9,6 +9,7 @@ qt_add_library(cadence_services STATIC
     Platform.cpp Platform.h
     ReminderService.cpp ReminderService.h
     ShareService.cpp ShareService.h
+    Sharing.cpp Sharing.h
     SnapshotCodec.cpp SnapshotCodec.h
     WordCode.cpp WordCode.h
 )

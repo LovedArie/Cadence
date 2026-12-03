@@ -33,10 +33,27 @@ ShareClient::ShareClient(const QUrl &server, QObject *parent) : QObject(parent),
     m_network.setRedirectPolicy(QNetworkRequest::ManualRedirectPolicy);
 }
 
-QNetworkRequest ShareClient::request(const QByteArray &shareId) const
+namespace {
+QString snapshotPath(const QByteArray &shareId)
+{
+    return QStringLiteral("/v1/snapshots/") + QString::fromLatin1(shareId.toHex());
+}
+} // namespace
+
+QNetworkRequest ShareClient::inviteRequest(const Crypto::InviteKeys &invite, const char *part) const
+{
+    QString path = QStringLiteral("/v1/invites/") + QString::fromLatin1(invite.mailbox.toHex());
+    if (part)
+        path += QLatin1Char('/') + QLatin1String(part);
+    QNetworkRequest r = request(path);
+    r.setRawHeader("X-Cadence-Invite-Token", invite.token.toHex());
+    return r;
+}
+
+QNetworkRequest ShareClient::request(const QString &path) const
 {
     QUrl url = m_server;
-    url.setPath(QStringLiteral("/v1/snapshots/") + QString::fromLatin1(shareId.toHex()));
+    url.setPath(path);
     QNetworkRequest request(url);
     // Qt would add the system's language and its own version; neither is
     // the server's business (ADR-005: metadata kept to the minimum).
@@ -51,8 +68,10 @@ QNetworkRequest ShareClient::request(const QByteArray &shareId) const
 
 void ShareClient::finish(QNetworkReply *reply, Reply done)
 {
-    connect(reply, &QNetworkReply::finished, this, [reply, done = std::move(done)] {
+    ++m_pending;
+    connect(reply, &QNetworkReply::finished, this, [this, reply, done = std::move(done)] {
         reply->deleteLater();
+        --m_pending;
         const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         if (status == 200 || status == 204)
             done(Outcome::Done, reply->readAll());
@@ -60,6 +79,8 @@ void ShareClient::finish(QNetworkReply *reply, Reply done)
             done(Outcome::NotShared, {});
         else if (status == 403)
             done(Outcome::Refused, {});
+        else if (status == 409)
+            done(Outcome::Taken, {});
         else
             done(Outcome::Failed, {});
     });
@@ -67,21 +88,42 @@ void ShareClient::finish(QNetworkReply *reply, Reply done)
 
 void ShareClient::publish(const Share &share, const QByteArray &sealed, Reply reply)
 {
-    QNetworkRequest r = request(share.id);
+    QNetworkRequest r = request(snapshotPath(share.id));
     r.setRawHeader("X-Cadence-Write-Token", share.writeToken.toHex());
     finish(m_network.put(r, sealed), std::move(reply));
 }
 
 void ShareClient::fetch(const QByteArray &shareId, Reply reply)
 {
-    finish(m_network.get(request(shareId)), std::move(reply));
+    finish(m_network.get(request(snapshotPath(shareId))), std::move(reply));
 }
 
 void ShareClient::stop(const Share &share, Reply reply)
 {
-    QNetworkRequest r = request(share.id);
-    r.setRawHeader("X-Cadence-Write-Token", share.writeToken.toHex());
+    stop(share.id, share.writeToken, std::move(reply));
+}
+
+void ShareClient::stop(const QByteArray &shareId, const QByteArray &writeToken, Reply reply)
+{
+    QNetworkRequest r = request(snapshotPath(shareId));
+    r.setRawHeader("X-Cadence-Write-Token", writeToken.toHex());
     finish(m_network.deleteResource(r), std::move(reply));
+}
+
+void ShareClient::putInvite(const Crypto::InviteKeys &invite, const char *part,
+                            const QByteArray &locked, Reply reply)
+{
+    finish(m_network.put(inviteRequest(invite, part), locked), std::move(reply));
+}
+
+void ShareClient::getInvite(const Crypto::InviteKeys &invite, const char *part, Reply reply)
+{
+    finish(m_network.get(inviteRequest(invite, part)), std::move(reply));
+}
+
+void ShareClient::dropInvite(const Crypto::InviteKeys &invite, Reply reply)
+{
+    finish(m_network.deleteResource(inviteRequest(invite, nullptr)), std::move(reply));
 }
 
 } // namespace cadence

@@ -86,6 +86,17 @@ std::optional<QByteArray> WordCode::fromWords(const QString &typed) const
     return secret;
 }
 
+QString WordCode::inviteCode() const
+{
+    QStringList out;
+    if (!isReady())
+        return QString();
+    const QByteArray random = Crypto::randomBytes(9); // 72 bits; 66 are used
+    for (int i = 0; i < 6; ++i)
+        out.append(m_words.at(bitsAt(random, i * kBitsPerWord, kBitsPerWord)));
+    return out.join(QLatin1Char(' '));
+}
+
 QStringList WordCode::fingerprint(const QByteArray &publicKeyA, const QByteArray &publicKeyB) const
 {
     QStringList out;

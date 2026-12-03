@@ -7,6 +7,7 @@ qt_add_executable(app_tests
     LockTests.cpp
     ReminderServiceTests.cpp
     ReportTests.cpp
+    SharingFlowTests.cpp
     SharingTests.cpp
     StoreTests.cpp
     ViewModelTests.cpp
