@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(Cadence
-    VERSION 0.1.0
+    VERSION 0.1.1
     DESCRIPTION "Cycle calendar that learns, explains, and shares on her terms"
     LANGUAGES CXX
 )

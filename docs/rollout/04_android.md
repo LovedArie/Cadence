@@ -86,7 +86,7 @@ line) and verifies it.
       Keep the path for the commands below:
 
 ```powershell
-$APK = "dist\Cadence-0.1.0-android-arm64.apk"
+$APK = "dist\Cadence-<version>-android-arm64.apk"
 ```
 
 - [ ] `apksigner verify --verbose $APK` says `Verified using v3 scheme:
