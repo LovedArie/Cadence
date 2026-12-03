@@ -34,62 +34,11 @@ myapp.example.com {
 		file_server browse
 	}
 
-	# ---- 2. The web app (Qt for WebAssembly), for iPhones ------------------
+	# ---- 2. The web app: not yet ---------------------------------------------
 	#
-	# SAME ORIGIN as the API below. The app's calls are then not
-	# cross-origin at all (no CORS), and one certificate covers everything.
-	# The origin is also where the browser keeps the app's data (IndexedDB),
-	# so it must never change. Copy build-wasm/serve/* to
-	# /var/www/myapp-app/, then FIX THE MODES (docs/rollout/05_iphone_web.md).
-
-	# /app without the slash would load the page with the wrong base, and
-	# every relative link in it (qtloader.js, the .wasm) would miss.
-	redir /app /app/ 308
-
-	handle /app/* {
-		root * /var/www/myapp-app
-		uri strip_prefix /app
-
-		# COMPRESSION. The .wasm is ~20+ MB raw and about a third of that
-		# compressed: the difference between a fine first load on a phone and
-		# an abandoned one.
-		#
-		# The match block is NOT decoration. In Caddy 2.6.x, `encode` on its
-		# own skips application/wasm, so the one huge file stays raw while the
-		# small ones get compressed (TickTimer served 24 MB for ten days).
-		# Naming `match` REPLACES the default list, so the useful defaults
-		# are repeated here.
-		encode zstd gzip {
-			match {
-				header Content-Type text/*
-				header Content-Type application/json*
-				header Content-Type application/javascript*
-				header Content-Type application/xhtml+xml*
-				header Content-Type image/svg+xml*
-				header Content-Type application/wasm*
-				header Content-Type application/manifest+json*
-			}
-		}
-
-		# CACHING: stored, but checked every time ("no-cache" means "ask
-		# first", not "don't store"). Qt's file names never change between
-		# builds, so "immutable" would freeze phones on an old build forever.
-		# A 304 costs one small round trip and is always right.
-		#
-		# WRITTEN ORDER IS NOT RUN ORDER. Caddy sorts directives into a fixed
-		# order, and `header` runs BEFORE `uri strip_prefix`. So these
-		# matchers see the path WITH /app still on it. That is why the exact
-		# path below says /app/, and why the rest match by file ending, which
-		# works before or after the strip. (TickTimer's rules matched
-		# nothing for a month because they were written without /app.)
-		@revalidate path /app/ *.html *.js *.wasm *.webmanifest
-		header @revalidate Cache-Control "no-cache"
-
-		# Icons really don't change, and being wrong about one costs nothing.
-		header /app/icons/* Cache-Control "public, max-age=2592000"
-
-		file_server
-	}
+	# Cadence has no web build yet. When it does, restore the /app/ block
+	# from the project template (compression with the explicit `match`,
+	# no-cache on /app/ paths) and follow docs/rollout/05_iphone_web.md.
 
 	# ---- 3. Everything else: the API server, on loopback --------------------
 	#

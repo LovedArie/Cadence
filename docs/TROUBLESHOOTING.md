@@ -226,7 +226,7 @@ Windows refuses to delete a file that is still open; the `QFile` used to
 read it was still in scope.
 
 **FIX**
-Close the file before removing it (`server/StubServer.cpp`).
+Close the file before removing it (`server/SnapshotServer.cpp`).
 
 **PREVENT**
 The stop test checks that the server's folder is empty afterwards.

@@ -1,8 +1,9 @@
-#include "StubServer.h"
+#include "SnapshotServer.h"
 
 #include <QCryptographicHash>
 #include <QDateTime>
 #include <QFile>
+#include <QFileInfo>
 #include <QSaveFile>
 #include <QTcpSocket>
 
@@ -46,6 +47,8 @@ const char *reason(int status)
     case 405: return "Method Not Allowed";
     case 409: return "Conflict";
     case 413: return "Payload Too Large";
+    case 429: return "Too Many Requests";
+    case 507: return "Insufficient Storage";
     case 500: return "Internal Server Error";
     default: return "Error";
     }
@@ -60,34 +63,105 @@ QByteArray tokenHash(const QByteArray &token)
 
 } // namespace
 
-StubServer::StubServer(const QString &dataDir, QObject *parent) : QObject(parent), m_dir(dataDir)
+SnapshotServer::SnapshotServer(const QString &dataDir, QObject *parent) : QObject(parent), m_dir(dataDir)
 {
     m_dir.mkpath(QStringLiteral("."));
-    connect(&m_server, &QTcpServer::newConnection, this, &StubServer::accept);
+    connect(&m_server, &QTcpServer::newConnection, this, &SnapshotServer::accept);
+    connect(&m_sweeper, &QTimer::timeout, this, &SnapshotServer::sweep);
+    m_sweeper.start(3600 * 1000);
+    sweep();
 }
 
-bool StubServer::listen(const QHostAddress &address, quint16 port)
+int SnapshotServer::stored(const char *suffix) const
+{
+    return static_cast<int>(m_dir.entryList({QLatin1Char('*') + QLatin1String(suffix)}, QDir::Files).size());
+}
+
+void SnapshotServer::sweep()
+{
+    const QFileInfoList files = m_dir.entryInfoList(QDir::Files);
+    for (const QFileInfo &info : files) {
+        const QByteArray id = info.completeBaseName().toLatin1();
+        const qint64 age = now() - info.lastModified().toSecsSinceEpoch();
+        if (info.suffix() == QLatin1String("snapshot") && age >= kStaleSnapshotSeconds) {
+            QFile::remove(info.filePath());
+            QFile::remove(file(id, ".owner"));
+        } else if (info.suffix() == QLatin1String("invite")) {
+            const QList<QByteArray> record = readAll(info.filePath()).split(' ');
+            if (record.size() != 2 || now() - record[1].toLongLong() >= kInviteSeconds) {
+                QFile::remove(info.filePath());
+                QFile::remove(file(id, ".offer"));
+                QFile::remove(file(id, ".answer"));
+            }
+        }
+    }
+    // The rate tables only matter for the last hour; do not let them grow.
+    if (m_requests.size() > 20000)
+        m_requests.clear();
+    if (m_creates.size() > 20000)
+        m_creates.clear();
+}
+
+bool SnapshotServer::allowed(QHash<QByteArray, Bucket> &buckets, const QByteArray &client,
+                             int perPeriod, qint64 periodSeconds)
+{
+    Bucket &bucket = buckets[client];
+    const qint64 time = now();
+    if (bucket.at == 0) {
+        bucket.tokens = perPeriod;
+    } else {
+        const double refill = static_cast<double>(time - bucket.at) * perPeriod / static_cast<double>(periodSeconds);
+        bucket.tokens = std::min<double>(perPeriod, bucket.tokens + std::max(0.0, refill));
+    }
+    bucket.at = time;
+    if (bucket.tokens < 1.0)
+        return false;
+    bucket.tokens -= 1.0;
+    return true;
+}
+
+bool SnapshotServer::listen(const QHostAddress &address, quint16 port)
 {
     return m_server.listen(address, port);
 }
 
-QString StubServer::file(const QByteArray &id, const char *suffix) const
+QString SnapshotServer::file(const QByteArray &id, const char *suffix) const
 {
     return m_dir.filePath(QString::fromLatin1(id) + QLatin1String(suffix));
 }
 
-void StubServer::accept()
+void SnapshotServer::accept()
 {
     while (QTcpSocket *socket = m_server.nextPendingConnection()) {
+        if (m_connections >= kMaxConnections) {
+            socket->abort();
+            socket->deleteLater();
+            continue;
+        }
+        ++m_connections;
         auto buffer = std::make_shared<QByteArray>();
-        connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
-        connect(socket, &QTcpSocket::readyRead, this, [this, socket, buffer] {
+        auto answered = std::make_shared<bool>(false);
+        connect(socket, &QTcpSocket::disconnected, this, [this, socket] {
+            --m_connections;
+            socket->deleteLater();
+        });
+        // A connection that sends nothing, or never finishes, is dropped.
+        auto *idle = new QTimer(socket);
+        idle->setSingleShot(true);
+        connect(idle, &QTimer::timeout, socket, &QTcpSocket::abort);
+        idle->start(kIdleMs);
+        connect(socket, &QTcpSocket::readyRead, this, [this, socket, buffer, answered] {
+            if (*answered) {
+                socket->readAll(); // one request per connection
+                return;
+            }
             const QByteArray chunk = socket->readAll();
             if (m_tap)
                 m_tap(chunk);
             buffer->append(chunk);
 
-            const auto reply = [this, socket](const Response &response) {
+            const auto reply = [this, socket, answered](const Response &response) {
+                *answered = true;
                 QByteArray out = "HTTP/1.1 " + QByteArray::number(response.status) + ' '
                     + reason(response.status) + "\r\nContent-Length: "
                     + QByteArray::number(response.body.size())
@@ -114,6 +188,8 @@ void StubServer::accept()
             Request request;
             request.method = start[0];
             request.path = start[1];
+            request.client = socket->peerAddress().toString().toLatin1();
+            const bool viaProxy = socket->peerAddress().isLoopback();
             qsizetype length = 0;
             for (qsizetype i = 1; i < lines.size(); ++i) {
                 const qsizetype colon = lines[i].indexOf(':');
@@ -125,6 +201,8 @@ void StubServer::accept()
                     length = value.toLongLong();
                 else if (name == "x-cadence-write-token" || name == "x-cadence-invite-token")
                     request.token = value;
+                else if (name == "x-forwarded-for" && viaProxy && !value.isEmpty())
+                    request.client = value.split(',').last().trimmed().left(64); // what Caddy saw
             }
             if (length < 0 || length > kMaxBodyBytes) {
                 reply({413, {}});
@@ -138,12 +216,12 @@ void StubServer::accept()
     }
 }
 
-qint64 StubServer::now() const
+qint64 SnapshotServer::now() const
 {
     return m_clock ? m_clock() : QDateTime::currentSecsSinceEpoch();
 }
 
-StubServer::Response StubServer::handleInvite(const Request &request)
+SnapshotServer::Response SnapshotServer::handleInvite(const Request &request)
 {
     const QList<QByteArray> parts = request.path.mid(kInviteRoute.size()).split('/');
     const QByteArray id = parts.value(0);
@@ -190,6 +268,10 @@ StubServer::Response StubServer::handleInvite(const Request &request)
     if (what == "offer") {
         if (exists)
             return {409, {}};
+        if (!allowed(m_creates, request.client, m_limits.createsPerHour, 3600))
+            return {429, {}};
+        if (stored(".invite") >= m_limits.maxInvites)
+            return {507, {}};
         if (!writeAll(bound, tokenHash(request.token) + ' ' + QByteArray::number(now()))
             || !writeAll(offer, request.body))
             return {500, {}};
@@ -202,8 +284,14 @@ StubServer::Response StubServer::handleInvite(const Request &request)
     return writeAll(answer, request.body) ? Response{204, {}} : Response{500, {}};
 }
 
-StubServer::Response StubServer::handle(const Request &request)
+SnapshotServer::Response SnapshotServer::handle(const Request &request)
 {
+    if (request.path == "/version")
+        return request.method == "GET"
+            ? Response{200, "{\"name\":\"cadence-server\",\"version\":\"" + m_version + "\"}\n"}
+            : Response{405, {}};
+    if (!allowed(m_requests, request.client, m_limits.requestsPerMinute, 60))
+        return {429, {}};
     if (request.path.startsWith(kInviteRoute))
         return handleInvite(request);
     if (!request.path.startsWith(kRoute))
@@ -246,6 +334,10 @@ StubServer::Response StubServer::handle(const Request &request)
     if (request.body.isEmpty())
         return {400, {}};
     if (!bound.exists()) {
+        if (!allowed(m_creates, request.client, m_limits.createsPerHour, 3600))
+            return {429, {}};
+        if (stored(".snapshot") >= m_limits.maxSnapshots)
+            return {507, {}};
         QSaveFile claim(owner);
         if (!claim.open(QIODevice::WriteOnly) || claim.write(tokenHash(request.token)) < 0
             || !claim.commit())

@@ -24,7 +24,7 @@ Pick one when you're ready. Add it via CMake's `FetchContent` (search
   codec and store, the atlas library, the view models' state and wording,
   the app lock, the reminder service, the page for a clinician, the crypto layer (with published
   test vectors, because Cadence compiles libsodium itself) and the share
-  spike: a real client and the stub server over loopback, with every
+  spike: a real client and the server over loopback, with every
   byte on the wire captured and searched for planted values (Q3);
   and the whole sharing flow with two phones in one process (invite,
   accept, change, pause, stop, expiry, restart).

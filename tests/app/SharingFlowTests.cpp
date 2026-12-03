@@ -1,9 +1,9 @@
 // UC-11, UC-13, UC-14, UC-15 end to end: two phones (two `Sharing`
-// objects, each with its own log and state file) and the stub server.
+// objects, each with its own log and state file) and the server.
 #include "catch.hpp"
 
 #include "AppTestSupport.h"
-#include "server/StubServer.h"
+#include "server/SnapshotServer.h"
 #include "services/Sharing.h"
 #include "services/SnapshotCodec.h"
 
@@ -75,7 +75,7 @@ struct World {
     WordCode words;
     QTemporaryDir serverDir;
     QTemporaryDir phones;
-    StubServer server;
+    SnapshotServer server;
     qint64 clock = 1'800'000'000;
     QByteArray wire;
     QString url;
@@ -437,10 +437,10 @@ TEST_CASE("sharing: without a server address nothing is sent and nothing breaks"
     CHECK(scopeWords(one) == QStringLiteral("today’s phase"));
 }
 
-TEST_CASE("stub server: invite routes refuse what they should")
+TEST_CASE("server: invite routes refuse what they should")
 {
     QTemporaryDir dir;
-    StubServer server(dir.path());
+    SnapshotServer server(dir.path());
     qint64 clock = 1'800'000'000;
     server.setClock([&clock] { return clock; });
     REQUIRE(server.listen());
@@ -478,7 +478,7 @@ TEST_CASE("stub server: invite routes refuse what they should")
     CHECK(call([&](auto r) { client.getInvite(keys, "offer", r); }).first == O::NotShared); // used up
     CHECK(call([&](auto r) { client.getInvite(keys, "answer", r); }).second == "answer-bytes");
 
-    clock += StubServer::kInviteSeconds;
+    clock += SnapshotServer::kInviteSeconds;
     CHECK(call([&](auto r) { client.getInvite(keys, "answer", r); }).first == O::NotShared);
     CHECK(QDir(dir.path()).entryList(QDir::Files).isEmpty());
 }

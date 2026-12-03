@@ -2,16 +2,18 @@
 
 #include <QByteArray>
 #include <QDir>
+#include <QHash>
 #include <QHostAddress>
 #include <QObject>
 #include <QTcpServer>
+#include <QTimer>
 
 #include <functional>
 
 namespace cadence {
 
 /// The snapshot part of `cadence-server`, small enough to read in one
-/// sitting (iteration E1's stub). It stores sealed snapshots and knows
+/// sitting. It stores sealed snapshots and knows
 /// nothing else: it cannot open one, and it keeps only the latest per
 /// share (ADR-006).
 ///
@@ -32,9 +34,15 @@ namespace cadence {
 /// share to its write token (only the token's hash is kept); a Viewer,
 /// who knows the id, can read but not replace or delete.
 ///
-/// A stub: one request per connection, no TLS (Caddy adds it, ADR-002),
-/// no accounts, no rate limit. Not for the internet as it stands.
-class StubServer : public QObject {
+///   GET /version                proves from outside which build is live
+///
+/// Meant to sit behind Caddy on a loopback port (ADR-002): Caddy adds
+/// TLS and is the only thing that talks to it. One request per
+/// connection. There are no accounts, so anyone may store a sealed
+/// snapshot; the limits below keep that from filling the disk or being
+/// used to guess tokens: a request rate and a "new things" rate per
+/// client, a ceiling on what is stored, and stale snapshots swept away.
+class SnapshotServer : public QObject {
     Q_OBJECT
 
 public:
@@ -43,8 +51,25 @@ public:
     static constexpr int kMaxHeaderBytes = 8192;
     static constexpr int kMaxInviteBytes = 4096;
     static constexpr qint64 kInviteSeconds = 48 * 3600;
+    /// A snapshot her phone has not refreshed for this long is deleted:
+    /// she stopped using the app, and nothing stale should linger.
+    static constexpr qint64 kStaleSnapshotSeconds = 90 * 24 * 3600;
+    static constexpr int kIdleMs = 15000;
+    static constexpr int kMaxConnections = 256;
 
-    explicit StubServer(const QString &dataDir, QObject *parent = nullptr);
+    struct Limits {
+        int requestsPerMinute = 120; ///< per client, any request
+        int createsPerHour = 20;     ///< per client: new shares and new invites
+        int maxSnapshots = 5000;     ///< on the whole server
+        int maxInvites = 1000;
+    };
+    void setLimits(const Limits &limits) { m_limits = limits; }
+    void setVersion(const QByteArray &version) { m_version = version; }
+    /// Deletes expired invites and stale snapshots. Runs at start and
+    /// every hour; public for tests.
+    void sweep();
+
+    explicit SnapshotServer(const QString &dataDir, QObject *parent = nullptr);
 
     /// Port 0 picks a free one; see `port()`.
     bool listen(const QHostAddress &address = QHostAddress::LocalHost, quint16 port = 0);
@@ -62,6 +87,11 @@ private:
         QByteArray path;
         QByteArray token;
         QByteArray body;
+        QByteArray client; ///< who is asking: the address Caddy saw, or the peer
+    };
+    struct Bucket {
+        double tokens = 0;
+        qint64 at = 0;
     };
     struct Response {
         int status = 200;
@@ -71,6 +101,11 @@ private:
     void accept();
     Response handle(const Request &request);
     Response handleInvite(const Request &request);
+    /// True when `client` may spend one token: `perPeriod` tokens refill
+    /// over `periodSeconds`.
+    bool allowed(QHash<QByteArray, Bucket> &buckets, const QByteArray &client, int perPeriod,
+                 qint64 periodSeconds);
+    int stored(const char *suffix) const;
     qint64 now() const;
     QString file(const QByteArray &id, const char *suffix) const;
 
@@ -78,6 +113,12 @@ private:
     QDir m_dir;
     std::function<void(const QByteArray &)> m_tap;
     std::function<qint64()> m_clock;
+    Limits m_limits;
+    QByteArray m_version = "0";
+    QHash<QByteArray, Bucket> m_requests;
+    QHash<QByteArray, Bucket> m_creates;
+    QTimer m_sweeper;
+    int m_connections = 0;
 };
 
 } // namespace cadence

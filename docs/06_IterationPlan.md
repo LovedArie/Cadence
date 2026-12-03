@@ -89,7 +89,10 @@ app lock with a PIN, discreet reminders on Android, text size up to
 200%, safe-area layout, the Android back key, the page for a
 clinician (UC-08) as one self-contained HTML file, and sharing
 (UC-11 to UC-15) with invite codes, tried between a phone and the
-desktop app through the stub server.
+desktop app through the server on a PC. The server now follows the
+box's contract (`--bind`, `--port`, `--data`, `/version`), limits what
+one client can do, and builds alone with `-DSERVER_ONLY=ON`; the APK
+carries OpenSSL. Putting it on the box is `docs/rollout/03`.
 
 Left for E2: the anatomy drawings, a server fit for the internet (TLS,
 limits, deployment), OpenSSL in the Android build, accounts and sync merge with

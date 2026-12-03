@@ -101,6 +101,31 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # The server as the box builds it (docs/rollout/03 step 3): the
+  # distribution's own Qt, nothing but qt6-base-dev, the server alone.
+  server:
+    name: Server as on the box
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install what the runbook installs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential cmake qt6-base-dev
+      - name: Build
+        run: |
+          cmake -S . -B build-server -DSERVER_ONLY=ON -DCMAKE_BUILD_TYPE=Release -DCADENCE_WERROR=ON
+          cmake --build build-server -j
+      - name: It follows the contract and answers /version
+        run: |
+          server="$(find build-server -name cadence-server -type f | head -1)"
+          "$server" --help | grep -e --bind -e --port -e --data
+          "$server" --bind 127.0.0.1 --port 8437 --data "$RUNNER_TEMP/data" &
+          sleep 2
+          curl -sf http://127.0.0.1:8437/version | grep '"version"'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8437/v1/snapshots/0123456789abcdef0123456789abcdef)" = 404
+          ss -ltn | grep '127.0.0.1:8437'
+
   # The prototype's engine is the twin of core/: its tests write and check
   # the golden fixture the C++ tests read.
   prototype:

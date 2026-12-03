@@ -10,8 +10,9 @@ Android APK and iPhone web app planned.
 > local tracker in Qt Quick (Today, Calendar, log sheet, Insights, Learn,
 > Settings) and CI exist. The C++ core matches the prototype on the golden
 > fixture **to the day**. App lock, reminders, the clinician page and a
-> signed Android build exist too, and so does sharing, against a small
-> stub server. **Not built yet:** a server fit for the internet, the
+> signed Android build exist too, and so do sharing and its server.
+> **Not deployed yet:** the server ([runbook](docs/rollout/README.md)).
+> **Not built yet:** the
 > account and encrypted sync, and the web build
 > ([06_IterationPlan](docs/06_IterationPlan.md)).
 
@@ -36,8 +37,9 @@ Android APK and iPhone web app planned.
 **Built so far, and not yet.** The tracker, Learn, app lock, reminders,
 the clinician page and sharing work in the app. Sharing is off until a
 server address is typed on the Share screen; until then nothing is sent.
-The only server so far is a stub for trials on one machine
-(`cadence-server`, built with the app): no TLS, no rate limit. Sync
+The server (`cadence-server`, built with the app) stores only sealed
+copies; it runs behind Caddy, which adds TLS
+([`docs/rollout/`](docs/rollout/README.md)). It is not on a box yet. Sync
 between her own devices is not built.
 
 **Try sharing on one PC:** start `build/cadence-server.exe`, then two
@@ -159,7 +161,7 @@ Cadence/
 ├── CMakeLists.txt            ← options: CADENCE_BUILD_APP, CADENCE_BUILD_TESTS, CADENCE_WERROR
 ├── core/                     ← every rule, pure C++17, no Qt (arc42 §5.2)
 ├── services/                 ← Qt Core: JSON store, atlas library, CycleService, app lock, reminders, Crypto, snapshots
-├── server/                   ← stub of cadence-server: stores sealed snapshots it cannot read
+├── server/                   ← cadence-server: stores sealed snapshots and invites it cannot read
 ├── cmake/Libsodium.cmake     ← builds libsodium from its pinned release archive
 ├── android/                  ← Android manifest and the reminder classes (Java)
 ├── vm/                       ← view models: one per screen, thin
@@ -176,14 +178,14 @@ Cadence/
 ├── docs/                     ← research, UP documents, arc42, ADRs, screens
 ├── diagrams/                 ← 8 PlantUML sources + rendered PNGs
 ├── prototypes/cadence-prototype/   ← clickable HTML prototype + rule tests
-├── deploy/                   ← server config templates (from the project template)
+├── deploy/                   ← server config templates, used by docs/rollout/
 ├── include/catch.hpp         ← Catch2 v2, bundled
 └── question-bank.md          ← A–S from the template, X = Cadence
 ```
 
-**Missing from this copy**: `docs/rollout/` (the template's ship-it
-runbook). ADR-002/003 and arc42 §7 link to it. Copy it in from your
-project template before the first server deploy.
+**Shipping it**: [`docs/rollout/`](docs/rollout/README.md) is the runbook
+(server, Android, every release), with this project's values filled in
+and a deploy log.
 
 ## Dependencies
 

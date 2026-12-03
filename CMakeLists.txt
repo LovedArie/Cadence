@@ -32,6 +32,15 @@ function(cadence_set_warnings target)
     endif()
 endfunction()
 
+# The box that runs cadence-server needs none of the app: this builds the
+# server alone, against the Qt a Linux distribution ships (docs/rollout/03).
+option(SERVER_ONLY "Build only cadence-server (needs Qt 6.2+ Core and Network)" OFF)
+if(SERVER_ONLY)
+    find_package(Qt6 6.2 REQUIRED COMPONENTS Core Network)
+    add_subdirectory(server)
+    return()
+endif()
+
 add_subdirectory(core)
 
 if(CADENCE_BUILD_APP)

@@ -30,13 +30,13 @@ Group=myapp
 # --bind 127.0.0.1 may already be the default. Say it anyway: this is the
 #   line someone reads when they wonder why the port can't be reached from
 #   outside, and the answer should be visible, not implied.
-# --invite (optional): an invite code keeps "create account" from being an
-#   open sign-up on the internet. Delete the line if your app has no accounts.
+# No --invite: cadence-server has no accounts. What keeps it from being
+#   an open disk is in the server itself (rates per client, a ceiling on
+#   what is stored, stale snapshots swept away: server/SnapshotServer.h).
 ExecStart=/usr/local/bin/myapp-server \
     --data /var/lib/myapp \
     --port MYAPP_PORT \
-    --bind 127.0.0.1 \
-    --invite CHANGE-ME
+    --bind 127.0.0.1
 
 Restart=on-failure
 RestartSec=5

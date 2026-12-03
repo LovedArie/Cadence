@@ -5,15 +5,40 @@ qt_add_executable(Cadence WIN32 MACOSX_BUNDLE ${PROJECT_SOURCE_DIR}/src/main.cpp
 target_compile_definitions(Cadence PRIVATE CADENCE_VERSION="${PROJECT_VERSION}")
 
 # Android: the name under the icon and the package id (arc42 §7, ADR-003).
+# The version code must never go down; it is derived, never typed
+# (docs/rollout/04 §C): 1.4.2 -> 10402.
 if(ANDROID)
+    math(EXPR CADENCE_VERSION_CODE
+        "${PROJECT_VERSION_MAJOR} * 10000 + ${PROJECT_VERSION_MINOR} * 100 + ${PROJECT_VERSION_PATCH}")
     set_target_properties(Cadence PROPERTIES
         QT_ANDROID_PACKAGE_NAME "app.cadence.calendar"
         QT_ANDROID_APP_NAME "Cadence"
         QT_ANDROID_VERSION_NAME "${PROJECT_VERSION}"
-        QT_ANDROID_VERSION_CODE 1
+        QT_ANDROID_VERSION_CODE ${CADENCE_VERSION_CODE}
         QT_ANDROID_TARGET_SDK_VERSION 35
         QT_ANDROID_PACKAGE_SOURCE_DIR "${PROJECT_SOURCE_DIR}/android"
     )
+
+    # HTTPS needs OpenSSL, and Qt for Android ships the TLS plugin without
+    # it: the APK builds, runs, and every https request fails before any
+    # status code. So the build stops here instead (docs/rollout/04 §A).
+    # We ship KDAB's android_openssl (libssl_3.so + libcrypto_3.so).
+    if(NOT ANDROID_OPENSSL_DIR)
+        if(ANDROID_SDK_ROOT)
+            set(ANDROID_OPENSSL_DIR "${ANDROID_SDK_ROOT}/android_openssl")
+        elseif(DEFINED ENV{ANDROID_SDK_ROOT})
+            set(ANDROID_OPENSSL_DIR "$ENV{ANDROID_SDK_ROOT}/android_openssl")
+        endif()
+    endif()
+    if(NOT ANDROID_OPENSSL_DIR OR NOT EXISTS "${ANDROID_OPENSSL_DIR}/android_openssl.cmake")
+        message(FATAL_ERROR
+            "Cadence: OpenSSL for Android was not found (looked in '${ANDROID_OPENSSL_DIR}').\n"
+            "Get it: git clone https://github.com/KDAB/android_openssl <Android SDK>/android_openssl\n"
+            "(or Qt Creator: Preferences > Devices > Android > Android OpenSSL settings).\n"
+            "Then pass -DANDROID_OPENSSL_DIR=<that folder>, or set ANDROID_SDK_ROOT.")
+    endif()
+    include("${ANDROID_OPENSSL_DIR}/android_openssl.cmake")
+    add_android_openssl_libraries(Cadence)
 endif()
 
 # Without OUTPUT_DIRECTORY the module's folder would be "Cadence", next to

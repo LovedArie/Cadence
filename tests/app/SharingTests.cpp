@@ -5,7 +5,7 @@
 #include "catch.hpp"
 
 #include "AppTestSupport.h"
-#include "server/StubServer.h"
+#include "server/SnapshotServer.h"
 #include "services/ShareService.h"
 #include "services/SnapshotCodec.h"
 
@@ -77,7 +77,7 @@ struct Rig {
         return all;
     }
     QTemporaryDir dir;
-    StubServer server;
+    SnapshotServer server;
     QUrl url;
     QByteArray wire;
 };
@@ -331,7 +331,7 @@ TEST_CASE("share spike: a Viewer can read a share but not replace or delete it")
     CHECK_FALSE(readSnapshot(fake, share.id, alex, her.signPublic));
 }
 
-TEST_CASE("stub server: refuses what it should, and no path leaves its folder")
+TEST_CASE("server: refuses what it should, and no path leaves its folder")
 {
     Rig rig;
     const quint16 port = rig.server.port();
@@ -361,4 +361,55 @@ TEST_CASE("stub server: refuses what it should, and no path leaves its folder")
                  "Content-Length: 5\r\n\r\nhello") == "HTTP/1.1 204");
     CHECK(rawExchange(port, "GET /v1/snapshots/" + id + " HTTP/1.1\r\n\r\n").endsWith("\r\n\r\nhello"));
     CHECK(QDir(rig.dir.path()).entryList(QDir::Files).size() == 2);
+}
+
+TEST_CASE("server: /version, rate limits per client, storage ceilings and the stale sweep")
+{
+    Rig rig;
+    const quint16 port = rig.server.port();
+    qint64 clock = 1800000000;
+    rig.server.setClock([&clock] { return clock; });
+    rig.server.setVersion("9.8.7");
+    const auto status = [port](const QByteArray &request) {
+        return rawExchange(port, request).left(12);
+    };
+    const auto put = [&status](int n, const QByteArray &from) {
+        const QByteArray id = QByteArray::number(n).rightJustified(32, '0');
+        return status("PUT /v1/snapshots/" + id + " HTTP/1.1\r\nX-Cadence-Write-Token: t\r\n"
+                      "X-Forwarded-For: " + from + "\r\nContent-Length: 1\r\n\r\nx");
+    };
+
+    CHECK(rawExchange(port, "GET /version HTTP/1.1\r\n\r\n").contains("\"version\":\"9.8.7\""));
+    CHECK(status("PUT /version HTTP/1.1\r\nContent-Length: 0\r\n\r\n") == "HTTP/1.1 405");
+
+    SnapshotServer::Limits limits;
+    limits.requestsPerMinute = 5;
+    limits.createsPerHour = 2;
+    limits.maxSnapshots = 3;
+    rig.server.setLimits(limits);
+
+    // New shares: two an hour per client; another client is not affected.
+    CHECK(put(1, "203.0.113.1") == "HTTP/1.1 204");
+    CHECK(put(2, "203.0.113.1") == "HTTP/1.1 204");
+    CHECK(put(3, "203.0.113.1") == "HTTP/1.1 429");
+    CHECK(put(1, "203.0.113.1") == "HTTP/1.1 204"); // updating her own is not "new"
+    CHECK(put(3, "203.0.113.2") == "HTTP/1.1 204");
+    // The whole server holds three and no more, whoever asks.
+    CHECK(put(4, "203.0.113.3") == "HTTP/1.1 507");
+
+    // Any request: five a minute per client, refilled with time.
+    const QByteArray get = "GET /v1/snapshots/" + QByteArray(32, '0') + " HTTP/1.1\r\nX-Forwarded-For: 203.0.113.9\r\n\r\n";
+    for (int i = 0; i < 5; ++i)
+        CHECK(status(get) == "HTTP/1.1 404");
+    CHECK(status(get) == "HTTP/1.1 429");
+    clock += 60;
+    CHECK(status(get) == "HTTP/1.1 404");
+
+    // A snapshot nobody refreshed for 90 days is deleted, with its owner record.
+    CHECK(QDir(rig.dir.path()).entryList(QDir::Files).size() == 6);
+    rig.server.sweep();
+    CHECK(QDir(rig.dir.path()).entryList(QDir::Files).size() == 6);
+    clock = QDateTime::currentSecsSinceEpoch() + SnapshotServer::kStaleSnapshotSeconds + 60;
+    rig.server.sweep();
+    CHECK(rig.stored().isEmpty());
 }

@@ -155,7 +155,7 @@ Source: [`diagrams/context.puml`](../diagrams/context.puml).
 
 Source: [`diagrams/building_blocks.puml`](../diagrams/building_blocks.puml).
 Built: `core/`, `services/` (local parts, app lock, reminders, `Crypto`
-and sharing), `vm/`, `ui/`, and a stub of `server/` that stores sealed
+and sharing), `vm/`, `ui/`, and `server/`, which stores sealed
 snapshots and invite hand-offs. Planned: accounts, sync and a server
 fit for the internet.
 
@@ -293,8 +293,17 @@ The standard pattern from the template ([ADR-002](adr/ADR-002-deploy-behind-cadd
 | Data | `/var/lib/cadence/…` — ciphertext only; all writes atomic (`QSaveFile`) |
 | Backups | `app-backup@cadence.timer`, nightly 03:00 → `/var/backups/cadence`, 30 days. Backups hold only ciphertext |
 
-Port 8083 is a proposal: TickTimer uses 8080 and IronLog 8081; check
-`ss -ltnp` on the box first.
+Port 8083 is a proposal: on the box TickTimer has 8080, Financio 8081
+and IronLog 8082; check `ss -ltnp` first. **Not deployed yet**: the
+steps and the deploy log are in [`rollout/`](rollout/README.md). There
+is no web build, so no `/app/` yet.
+
+What the server does for itself, since there are no accounts to hold
+anyone to: 120 requests a minute and 20 new shares or invites an hour
+per client (the address Caddy saw), at most 5000 snapshots and 1000
+invites on disk, a snapshot not refreshed for 90 days deleted, an
+invite after 48 hours, idle connections dropped after 15 seconds, and
+no request ever logged.
 
 ### 7.2 Clients
 
@@ -690,7 +699,7 @@ Full register: [05_RiskList.md](05_RiskList.md). The top ones:
 | App lock is a PIN only (no fingerprint or face), and the data file is not encrypted at rest | Biometrics need per-platform code; file encryption comes with the vault | With `VaultSync` |
 | Reminders exist on Android only | Windows needs its own backend | When the Windows app is used daily |
 | libsodium is compiled by Cadence's own CMake file, reference code only | Its autotools build does not run under MinGW or the NDK without extra tools | If a release changes its source layout: the vector test fails first |
-| The stub server has no TLS, accounts or rate limit, and reads one request per connection | It exists to prove the snapshot path | Before it listens on anything but localhost |
+| The server reads one request per connection and has no accounts; limits are per address, so many people behind one address share them | Small, and enough behind Caddy for a handful of users | If real use hits the limits, or with UC-17 (accounts) |
 | Sharing pairs phones by invite code, with no account behind it | Accounts are not built | With UC-17: bind shares to accounts too |
 | Her sharing keys and the Viewer's cached view sit in a plain file beside the log | Same as the log itself | With the vault (`VaultSync`) |
 | The Android app cannot reach an https server yet | Qt for Android ships without OpenSSL | Before the first real server: bundle OpenSSL, test on the phone |

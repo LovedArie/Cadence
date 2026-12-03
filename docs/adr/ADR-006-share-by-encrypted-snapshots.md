@@ -67,7 +67,7 @@ random logs (Q10).
   property test passes, and two people try the prototype's share flow
   without confusion.
 - **Evidence (2026-12-03, E1 spike):** her side filters, pads to 16 KB
-  steps, signs and seals; a stub server (`server/StubServer`) stores
+  steps, signs and seals; a stub server (`server/SnapshotServer`) stores
   the bytes; the Viewer's side fetches, verifies and opens
   (`services/ShareService`, `tests/app/SharingTests.cpp`). Shown by
   test: a third identity, a forged signer, a snapshot replayed into
@@ -98,9 +98,9 @@ random logs (Q10).
   the stub server: invite, accept, matching fingerprints, the chosen
   layers only, stop → empty server folder → "Not shared right now".
   **Not built:** background publishing on Android (it publishes when
-  the app opens), a server fit for the internet, TLS on Android (Qt
-  for Android ships without OpenSSL; it has to be added before an
-  https server can be reached from the phone).
+  the app opens). **Not done:** the server on the box
+  (`docs/rollout/03`); until then no https path has been tried from
+  the phone, though the APK now carries OpenSSL for it.
 - **Revisit if:** testers need same-day period notices — then add an
   opt-in "tell Alex when my period starts" event, still sealed.
 
