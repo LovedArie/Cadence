@@ -66,6 +66,18 @@ random logs (Q10).
 - **Accept when:** E1 share spike works across two devices, Q10's
   property test passes, and two people try the prototype's share flow
   without confusion.
+- **Evidence (2026-12-03, E1 spike):** her side filters, pads to 16 KB
+  steps, signs and seals; a stub server (`server/StubServer`) stores
+  the bytes; the Viewer's side fetches, verifies and opens
+  (`services/ShareService`, `tests/app/SharingTests.cpp`). Shown by
+  test: a third identity, a forged signer, a snapshot replayed into
+  another share and any changed byte all fail to open; the server keeps
+  only the latest snapshot; stop deletes it and the Viewer gets the same
+  "not shared" answer as for a share that never existed; a Viewer can
+  read but not replace or delete. The signature covers the share id and
+  the Viewer's key, not only the content. **Not built:** invites, the
+  once-a-day schedule, check-ins, the Viewer's cache and every screen.
+  The two "devices" were two identities in one test process.
 - **Revisit if:** testers need same-day period notices — then add an
   opt-in "tell Alex when my period starts" event, still sealed.
 

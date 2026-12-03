@@ -5,7 +5,10 @@
     android:installLocation="auto"
     android:versionCode="-- %%INSERT_VERSION_CODE%% --"
     android:versionName="-- %%INSERT_VERSION_NAME%% --">
-    <!-- %%INSERT_PERMISSIONS -->
+    <!-- Cadence: permissions are listed by hand. Qt's own list would add
+         internet and storage access (the network code is linked for the
+         sharing spike), and the app uses neither: nothing leaves the phone
+         until sharing has a screen and she switches it on. -->
     <!-- %%INSERT_FEATURES -->
     <!-- Cadence: reminders (UC-21). Asked for only when she switches one on. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />

@@ -28,7 +28,14 @@ Android APK and iPhone web app planned.
 | Explains | "Today in your body" from the Female Cycle Atlas, mapped onto **her** cycle day; the whole atlas in Learn's tabs (anatomy, hormones, the cycle, fertility, the pill, sex drive, life stages, ancestry, glossary, sources), with provenance badges |
 | Shares on her terms | One scope per person, preview, pause, stop; private days; check-ins every 30 days |
 | Private by design | No account needed; data on the phone; end-to-end encrypted sync and sharing; no trackers |
+| On her phone | App lock with a PIN (hidden from the recent-apps view); discreet reminders before a period and for daily logging; text size up to 200% |
 | Honest flags | "Worth asking a clinician" when her logs cross a published line; a printable report |
+
+**Built so far, and not yet.** The tracker, Learn, app lock and reminders
+work in the app. Sharing and sync do not have screens yet: the
+encryption, the snapshot format and a stub server exist and are tested
+end to end (`tests/app/SharingTests.cpp`), but the app itself sends
+nothing and the Android package does not ask for internet access.
 
 What it will **not** do: act as birth control, show "safe days", or
 diagnose anything ([Vision → Out of scope](docs/01_Vision.md#out-of-scope)).
@@ -139,17 +146,21 @@ Cadence/
 ├── README.md                 ← this file
 ├── CMakeLists.txt            ← options: CADENCE_BUILD_APP, CADENCE_BUILD_TESTS, CADENCE_WERROR
 ├── core/                     ← every rule, pure C++17, no Qt (arc42 §5.2)
-├── services/                 ← Qt Core: JSON store, atlas library, CycleService
+├── services/                 ← Qt Core: JSON store, atlas library, CycleService, app lock, reminders, Crypto, snapshots
+├── server/                   ← stub of cadence-server: stores sealed snapshots it cannot read
+├── cmake/Libsodium.cmake     ← builds libsodium from its pinned release archive
+├── android/                  ← Android manifest and the reminder classes (Java)
 ├── vm/                       ← view models: one per screen, thin
 ├── ui/                       ← QML screens and components
 ├── src/main.cpp              ← wires the layers together
 ├── tests/core/               ← Catch2, no Qt
-├── tests/app/                ← Catch2 + Qt Core: golden fixture, storage, atlas, wording
+├── tests/app/                ← Catch2 + Qt Core: golden fixture, storage, atlas, wording, lock, crypto, share spike
 ├── tests/fixtures/maya.json  ← golden fixture shared with the prototype; also the app's sample data
 ├── tools/                    ← Python: wording check, synthetic logs
 ├── .github/workflows/        ← CI (ci.yml) and the release build (release.yml)
 ├── data/atlas/               ← Female Cycle Atlas bundle (education content + PROVENANCE)
 ├── data/cadence-glossary.json ← Cadence's own words for the in-app glossary
+├── data/words/               ← the 2048-word list for recovery codes and fingerprints (BIP-39 English)
 ├── docs/                     ← research, UP documents, arc42, ADRs, screens
 ├── diagrams/                 ← 8 PlantUML sources + rendered PNGs
 ├── prototypes/cadence-prototype/   ← clickable HTML prototype + rule tests
@@ -164,8 +175,11 @@ project template before the first server deploy.
 
 ## Dependencies
 
-Qt 6 (Core, Gui, Qml, Quick, Quick Controls 2) and Catch2 (bundled).
-Planned: libsodium for sharing and sync, Qt HttpServer for the server.
+Qt 6.9 or newer (Core, Gui, Network, Qml, Quick, Quick Controls 2),
+Catch2 (bundled) and libsodium 1.0.20. CMake downloads libsodium's
+release archive on the first configure, checks its SHA-256 and builds it
+as a static library (`cmake/Libsodium.cmake`), so the first configure
+needs a network connection.
 Nothing else, by [ADR-010](docs/adr/ADR-010-no-third-party-sdks.md).
 Python and Node are development tools only; nothing of them ships.
 

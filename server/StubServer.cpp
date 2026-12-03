@@ -1,0 +1,181 @@
+#include "StubServer.h"
+
+#include <QCryptographicHash>
+#include <QFile>
+#include <QSaveFile>
+#include <QTcpSocket>
+
+#include <algorithm>
+#include <memory>
+
+namespace cadence {
+
+namespace {
+
+const QByteArray kRoute = "/v1/snapshots/";
+
+bool isShareId(const QByteArray &id)
+{
+    return id.size() == 32 && std::all_of(id.begin(), id.end(), [](char c) {
+        return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
+    });
+}
+
+const char *reason(int status)
+{
+    switch (status) {
+    case 200: return "OK";
+    case 204: return "No Content";
+    case 400: return "Bad Request";
+    case 403: return "Forbidden";
+    case 404: return "Not Found";
+    case 405: return "Method Not Allowed";
+    case 413: return "Payload Too Large";
+    case 500: return "Internal Server Error";
+    default: return "Error";
+    }
+}
+
+/// Only the hash of a write token is kept, so the data folder alone does
+/// not let anyone replace a snapshot.
+QByteArray tokenHash(const QByteArray &token)
+{
+    return QCryptographicHash::hash(token, QCryptographicHash::Sha256).toHex();
+}
+
+} // namespace
+
+StubServer::StubServer(const QString &dataDir, QObject *parent) : QObject(parent), m_dir(dataDir)
+{
+    m_dir.mkpath(QStringLiteral("."));
+    connect(&m_server, &QTcpServer::newConnection, this, &StubServer::accept);
+}
+
+bool StubServer::listen(const QHostAddress &address, quint16 port)
+{
+    return m_server.listen(address, port);
+}
+
+QString StubServer::file(const QByteArray &id, const char *suffix) const
+{
+    return m_dir.filePath(QString::fromLatin1(id) + QLatin1String(suffix));
+}
+
+void StubServer::accept()
+{
+    while (QTcpSocket *socket = m_server.nextPendingConnection()) {
+        auto buffer = std::make_shared<QByteArray>();
+        connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
+        connect(socket, &QTcpSocket::readyRead, this, [this, socket, buffer] {
+            const QByteArray chunk = socket->readAll();
+            if (m_tap)
+                m_tap(chunk);
+            buffer->append(chunk);
+
+            const auto reply = [this, socket](const Response &response) {
+                QByteArray out = "HTTP/1.1 " + QByteArray::number(response.status) + ' '
+                    + reason(response.status) + "\r\nContent-Length: "
+                    + QByteArray::number(response.body.size())
+                    + "\r\nContent-Type: application/octet-stream\r\nCache-Control: no-store"
+                      "\r\nConnection: close\r\n\r\n" + response.body;
+                if (m_tap)
+                    m_tap(out);
+                socket->write(out);
+                socket->disconnectFromHost();
+            };
+
+            const qsizetype headEnd = buffer->indexOf("\r\n\r\n");
+            if (headEnd < 0) {
+                if (buffer->size() > kMaxHeaderBytes)
+                    reply({400, {}});
+                return; // wait for the rest
+            }
+            const QList<QByteArray> lines = buffer->left(headEnd).split('\n');
+            const QList<QByteArray> start = lines.first().trimmed().split(' ');
+            if (start.size() != 3) {
+                reply({400, {}});
+                return;
+            }
+            Request request;
+            request.method = start[0];
+            request.path = start[1];
+            qsizetype length = 0;
+            for (qsizetype i = 1; i < lines.size(); ++i) {
+                const qsizetype colon = lines[i].indexOf(':');
+                if (colon < 0)
+                    continue;
+                const QByteArray name = lines[i].left(colon).trimmed().toLower();
+                const QByteArray value = lines[i].mid(colon + 1).trimmed();
+                if (name == "content-length")
+                    length = value.toLongLong();
+                else if (name == "x-cadence-write-token")
+                    request.token = value;
+            }
+            if (length < 0 || length > kMaxBodyBytes) {
+                reply({413, {}});
+                return;
+            }
+            if (buffer->size() < headEnd + 4 + length)
+                return; // wait for the rest of the body
+            request.body = buffer->mid(headEnd + 4, length);
+            reply(handle(request));
+        });
+    }
+}
+
+StubServer::Response StubServer::handle(const Request &request)
+{
+    if (!request.path.startsWith(kRoute))
+        return {404, {}};
+    const QByteArray id = request.path.mid(kRoute.size());
+    if (!isShareId(id))
+        return {400, {}};
+    const QString snapshot = file(id, ".snapshot");
+    const QString owner = file(id, ".owner");
+
+    if (request.method == "GET") {
+        QFile f(snapshot);
+        if (!f.open(QIODevice::ReadOnly))
+            return {404, {}};
+        return {200, f.readAll()};
+    }
+    if (request.method != "PUT" && request.method != "DELETE")
+        return {405, {}};
+
+    // Writes: the token must be the one this share was first stored with.
+    if (request.token.isEmpty())
+        return {403, {}};
+    QFile bound(owner);
+    if (bound.open(QIODevice::ReadOnly)) {
+        const QByteArray boundHash = bound.readAll();
+        bound.close(); // Windows will not delete a file that is still open
+        if (boundHash != tokenHash(request.token))
+            return {403, {}};
+    } else if (request.method == "DELETE") {
+        return {404, {}};
+    }
+
+    if (request.method == "DELETE") {
+        // Report success only when the snapshot is really gone.
+        if (!QFile::remove(snapshot) && QFile::exists(snapshot))
+            return {500, {}};
+        QFile::remove(owner);
+        return {204, {}};
+    }
+    if (request.body.isEmpty())
+        return {400, {}};
+    if (!bound.exists()) {
+        QSaveFile claim(owner);
+        if (!claim.open(QIODevice::WriteOnly) || claim.write(tokenHash(request.token)) < 0
+            || !claim.commit())
+            return {500, {}};
+    }
+    // Replaced in place: there is never an older snapshot to hand over.
+    QSaveFile save(snapshot);
+    if (!save.open(QIODevice::WriteOnly) || save.write(request.body) != request.body.size()
+        || !save.commit())
+        return {500, {}};
+    return {204, {}};
+}
+
+} // namespace cadence

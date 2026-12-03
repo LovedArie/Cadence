@@ -162,3 +162,88 @@ naming the target `appName`.)
 
 **PREVENT**
 CI builds the app on Linux as well as Windows.
+
+### Android: the package suddenly asks for internet access
+
+**SYMPTOM**
+`aapt2 dump permissions` on the APK lists `INTERNET`,
+`ACCESS_NETWORK_STATE` and `WRITE_EXTERNAL_STORAGE`, though the manifest
+names none of them.
+
+**CAUSE**
+The `<!-- %%INSERT_PERMISSIONS -->` marker in `AndroidManifest.xml` lets
+Qt add the permissions of every linked Qt module. Linking Qt Network
+(for the share spike) was enough.
+
+**FIX**
+The marker is removed; permissions are listed by hand in
+`android/AndroidManifest.xml`.
+
+**PREVENT**
+Check the permission list after adding a Qt module. When sharing gets a
+screen, add `INTERNET` by hand, on purpose.
+
+### Android: the tab bar sits under the system navigation bar
+
+**SYMPTOM**
+On a phone the bottom tabs are half hidden and taps land on the content
+above them.
+
+**CAUSE**
+Qt draws edge to edge on Android 15; the window includes the area under
+the system bars.
+
+**FIX**
+`SafeArea.margins` in `ui/Main.qml` (needs Qt 6.9, hence the minimum).
+
+**PREVENT**
+Look at a real phone, not only the desktop window.
+
+### `adb shell am start -e applicationArguments "--data file"` opens nothing
+
+**SYMPTOM**
+The app does not start, and any `adb shell input` that follows lands in
+whatever app was already open.
+
+**CAUSE**
+The phone's shell splits the argument at the space again.
+
+**FIX**
+Quote for the remote shell:
+`adb shell "am start -n app.cadence.calendar/org.qtproject.qt.android.bindings.QtActivity -e applicationArguments '--data file'"`.
+
+**PREVENT**
+Before sending input, check the foreground app:
+`adb shell "dumpsys activity activities | grep topResumedActivity"`.
+
+### Windows only: a file the server just read cannot be deleted
+
+**SYMPTOM**
+"Stop sharing" answered 204 but the snapshot's `.owner` file stayed.
+
+**CAUSE**
+Windows refuses to delete a file that is still open; the `QFile` used to
+read it was still in scope.
+
+**FIX**
+Close the file before removing it (`server/StubServer.cpp`).
+
+**PREVENT**
+The stop test checks that the server's folder is empty afterwards.
+
+### `sodium/version.h: export.h: No such file or directory`
+
+**SYMPTOM**
+Anything including `<sodium.h>` fails on `version.h`.
+
+**CAUSE**
+`version.h` is written by libsodium's configure step, which Cadence does
+not run, and it includes its neighbours by bare name.
+
+**FIX**
+`cmake/Libsodium.cmake` copies the archive's ready-made `version.h`
+beside the other headers, not into a separate folder.
+
+**PREVENT**
+When changing the libsodium version, update the URL and the hash
+together and run the crypto tests.

@@ -154,8 +154,10 @@ Source: [`diagrams/context.puml`](../diagrams/context.puml).
 ![Building blocks](../diagrams/rendered/building_blocks.png)
 
 Source: [`diagrams/building_blocks.puml`](../diagrams/building_blocks.puml).
-Built: `core/`, `services/` (local parts), `vm/`, `ui/`. Planned:
-`server/` and the sharing, sync and reminder services.
+Built: `core/`, `services/` (local parts, app lock, reminders, `Crypto`
+and the snapshot path), `vm/`, `ui/`, and a stub of `server/` that
+stores snapshots only. Planned: accounts, sync, invites and the sharing
+screens.
 
 | Block | Responsibility | Depends on | Code |
 |---|---|---|---|
@@ -201,19 +203,26 @@ or merge yet (they arrive with sync).
 
 ### 5.3 Level 2 — `services/`
 
-Built: `CycleService`, `JsonStore` (with `JsonCodec`), `AtlasLibrary`.
-The rest is planned.
+Built: `CycleService`, `JsonStore` (with `JsonCodec`), `AtlasLibrary`,
+`AppLock`, `ReminderService`, `Platform`, `Crypto`, `WordCode`,
+`SnapshotCodec`, and the first part of `ShareService` (build, publish,
+fetch, stop). `VaultSync`, `ViewerService` and the rest of
+`ShareService` are planned.
 
 | Class | Job |
 |---|---|
 | `CycleService` | Holds the `CycleLog`; every edit goes through it; recomputes and emits `changed()` (Observer via signals, as in IronLog) |
 | `JsonStore` | Load/save with `QSaveFile`, schema version, corrupt file moved aside |
 | `AtlasLibrary` | Loads `data/atlas/`; returns values with `Provenance` |
-| `Crypto` | The only class that calls libsodium |
+| `Crypto` | The only class that calls libsodium: vault lock/unlock, password and recovery keys, seal/open of snapshots |
+| `WordCode` | Bytes as words: the 24-word recovery code and the 6-word fingerprint (BIP-39 English list) |
+| `SnapshotCodec` | A `SharedView` as bytes; dates only; an unshared layer is absent |
+| `AppLock` | PIN check (PBKDF2-HMAC-SHA256, stretched), wait after wrong tries; guards the screen, does not encrypt the file |
+| `Platform` | The few calls into the phone's own API (hide the screen from recent apps) |
 | `VaultSync` | GET → merge per day → PUT with revision; 409 retry |
 | `ShareService` | Invites, daily publish, stop/pause, check-in dates, activity list |
 | `ViewerService` | Fetch, verify, open, cache, delete-on-404 |
-| `Reminders` | Local notifications; discreet text |
+| `ReminderService` | Local notifications from `core`'s `planReminders`; discreet text; Android only so far |
 
 ---
 
@@ -675,9 +684,13 @@ Full register: [05_RiskList.md](05_RiskList.md). The top ones:
 | Metadata (who shares with whom, when) visible to the server | E2E protects content, not the graph | If threat model grows: sealed-sender style routing |
 | No key-change warning beyond the optional fingerprint | Simpler first version | Before strangers use sharing |
 | Web app can't publish snapshots in the background | Browsers have no reliable background tasks | Accept; Android does it |
-| Atlas figures exist only as JS (prototype) | Qt needs its own drawings | E2: draw the 3 day-figures in QML Shapes |
-| The app's Learn tabs are text only: no anatomy or hormone drawings yet | Same reason | E2, with the figures |
-| Font sizes are fixed pixels; no 200% text scaling yet (§8.14) | First version | E2 accessibility pass |
+| Learn has the three day-figures and the hormone chart, but no anatomy drawings yet | Each needs redrawing for Qt | E2 |
+| Text scales to 200% from Settings, not from the phone's own setting; no screen-reader pass (§8.14) | First version | E2 accessibility pass |
+| App lock is a PIN only (no fingerprint or face), and the data file is not encrypted at rest | Biometrics need per-platform code; file encryption comes with the vault | With `VaultSync` |
+| Reminders exist on Android only | Windows needs its own backend | When the Windows app is used daily |
+| libsodium is compiled by Cadence's own CMake file, reference code only | Its autotools build does not run under MinGW or the NDK without extra tools | If a release changes its source layout: the vector test fails first |
+| The stub server has no TLS, accounts or rate limit, and reads one request per connection | It exists to prove the snapshot path | Before it listens on anything but localhost |
+| Two-device evidence is two identities in one test process | No sharing screens yet | First build with a share screen |
 | No tombstones or per-day merge in `CycleLog` (§8.2) | Nothing syncs yet | With `VaultSync` |
 | Smoke test checks that screens load, not how they look | Off-screen rendering has no fonts on Windows | When a UI regression gets through |
 

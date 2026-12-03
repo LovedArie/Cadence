@@ -70,6 +70,11 @@ qt_add_resources(Cadence "atlas" PREFIX "/atlas" FILES
 )
 set_source_files_properties(${PROJECT_SOURCE_DIR}/tests/fixtures/maya.json
     PROPERTIES QT_RESOURCE_ALIAS maya.json)
+set_source_files_properties(${PROJECT_SOURCE_DIR}/data/words/bip39-english.txt
+    PROPERTIES QT_RESOURCE_ALIAS bip39-english.txt)
+qt_add_resources(Cadence "words" PREFIX "/words" FILES
+    ${PROJECT_SOURCE_DIR}/data/words/bip39-english.txt
+)
 qt_add_resources(Cadence "sample" PREFIX "/sample" FILES
     ${PROJECT_SOURCE_DIR}/tests/fixtures/maya.json
 )

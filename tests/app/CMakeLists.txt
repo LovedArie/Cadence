@@ -2,9 +2,11 @@
 # the view models' wording, and the golden fixture shared with the prototype.
 qt_add_executable(app_tests
     AtlasTests.cpp
+    CryptoTests.cpp
     GoldenTests.cpp
     LockTests.cpp
     ReminderServiceTests.cpp
+    SharingTests.cpp
     StoreTests.cpp
     ViewModelTests.cpp
     main.cpp
@@ -14,7 +16,7 @@ target_compile_definitions(app_tests PRIVATE
     CATCH_CONFIG_NO_POSIX_SIGNALS
     CADENCE_SOURCE_DIR="${PROJECT_SOURCE_DIR}"
 )
-target_link_libraries(app_tests PRIVATE cadence_vm Qt6::Core Qt6::Gui)
+target_link_libraries(app_tests PRIVATE cadence_vm cadence_server Qt6::Core Qt6::Gui)
 cadence_set_warnings(app_tests)
 add_test(NAME app_tests COMMAND app_tests)
 set_tests_properties(app_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

@@ -1,0 +1,67 @@
+#pragma once
+
+#include "Crypto.h"
+#include "core/ShareFilter.h"
+
+#include <QByteArray>
+#include <QNetworkAccessManager>
+#include <QObject>
+#include <QUrl>
+
+#include <functional>
+#include <optional>
+
+namespace cadence {
+
+/// One share: one Viewer and one scope (ADR-006).
+struct Share {
+    QByteArray id;              ///< 16 random bytes; names the snapshot on the server
+    QByteArray writeToken;      ///< 32 random bytes; only her phone holds it
+    QByteArray viewerBoxPublic; ///< the snapshot is sealed to this key
+    ShareScope scope;
+
+    /// A new share for a Viewer's key, with fresh random id and token.
+    static Share create(const QByteArray &viewerBoxPublic, const ShareScope &scope);
+};
+
+/// Her side: filter → bytes → pad, sign, seal. The result is all that
+/// leaves the phone for this Viewer.
+QByteArray buildSnapshot(const CycleLog &log, const Analysis &analysis, const Share &share,
+                         const Crypto::Identity &owner, Date today);
+
+/// The Viewer's side. Nullopt for anything that is not a snapshot made by
+/// the expected owner, for this Viewer and this share.
+std::optional<SharedView> readSnapshot(const QByteArray &sealed, const QByteArray &shareId,
+                                       const Crypto::Identity &viewer,
+                                       const QByteArray &ownerSignPublic);
+
+/// Talks to cadence-server about snapshots. It only ever sends a share
+/// id, a write token and sealed bytes — no name, no date, no locale.
+class ShareClient : public QObject {
+    Q_OBJECT
+
+public:
+    enum class Outcome {
+        Done,
+        NotShared, ///< nothing there: stopped, paused, expired or never shared
+        Refused,   ///< the server did not accept this write
+        Failed,    ///< no answer, or one this app does not understand
+    };
+    using Reply = std::function<void(Outcome, const QByteArray &)>;
+
+    explicit ShareClient(const QUrl &server, QObject *parent = nullptr);
+
+    void publish(const Share &share, const QByteArray &sealed, Reply reply);
+    void fetch(const QByteArray &shareId, Reply reply);
+    /// Stop sharing: the server's copy is deleted at once.
+    void stop(const Share &share, Reply reply);
+
+private:
+    QNetworkRequest request(const QByteArray &shareId) const;
+    void finish(QNetworkReply *reply, Reply done);
+
+    QUrl m_server;
+    QNetworkAccessManager m_network;
+};
+
+} // namespace cadence

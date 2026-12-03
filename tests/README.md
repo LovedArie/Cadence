@@ -21,7 +21,11 @@ Pick one when you're ready. Add it via CMake's `FetchContent` (search
   predictor, flags, patterns, the sharing filter (10,000 random cases,
   Q10) and the synthetic backtest (Q9, R-05, Q8).
 - **`app/`** — tests that need Qt Core: the golden fixture, the JSON
-  codec and store, the atlas library, the view models' state and wording.
+  codec and store, the atlas library, the view models' state and wording,
+  the app lock, the reminder service, the crypto layer (with published
+  test vectors, because Cadence compiles libsodium itself) and the share
+  spike: a real client and the stub server over loopback, with every
+  byte on the wire captured and searched for planted values (Q3).
 - **`app_smoke`** (declared in `app/CMakeLists.txt`) — starts the real
   app off-screen on the sample data and fails on any QML warning.
 - **`fixtures/maya.json`** — the golden fixture: the prototype's sample

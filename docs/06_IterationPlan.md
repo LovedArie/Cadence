@@ -68,13 +68,14 @@ E2 pulled forward (the local tracker), because the core ported cleanly:
 | C++ matches the prototype on the shared fixture | **Done, to the day** | `tests/app/GoldenTests.cpp` |
 | Backtest on a long synthetic set | Done: 87% of 1,800 predictions inside the range (target 75–90%); every unlogged period caught, no false alarm | `tests/core/BacktestTests.cpp` |
 | Recompute ≤ 50 ms over 10 years | ~2 ms on a desktop; **not yet measured on a phone** | same file |
-| Share spike + traffic capture | **Not started** (needs libsodium and a stub server). `ShareFilter` exists in `core/` with its Q10 test | `core/ShareFilter.h` |
-| QML month grid on Android and in Safari | **Windows only so far.** The grid, layers and 2-tap log work; no phone build yet | `ui/CalendarPage.qml` |
+| Share spike + traffic capture | **Done in one process**: sealed snapshot through a stub server over loopback, opened by a second identity; 0 of 20 planted values on the wire or on the server's disk. Not yet across two real devices | `tests/app/SharingTests.cpp`, `tests/app/CryptoTests.cpp` |
+| QML month grid on Android and in Safari | **Windows and Android** (signed APK on a Galaxy S21 Ultra, Android 15). Safari / WebAssembly not tried | `ui/CalendarPage.qml`, `tools/package_android.py` |
 | ADRs updated | ADR-007 and ADR-011 carry the evidence so far; all stay Proposed | `docs/adr/` |
 | Question bank updated | Done (section X, "The app") | `question-bank.md` |
 
-Still open in E1: the libsodium spike, the stub server, the Android APK
-and WebAssembly builds, and the phone timing.
+Still open in E1: the WebAssembly build (app and libsodium), the share
+spike across two real devices, and timing on a phone (recompute and
+Argon2id).
 
 ---
 
@@ -83,9 +84,14 @@ and WebAssembly builds, and the phone timing.
 Already built during E1: JSON store with `QSaveFile`, Today + Calendar +
 Log in QML, atlas content loader with provenance badges, flags, patterns.
 
-Left for E2: the atlas drawings in QML Shapes, the clinician report
-(UC-08), app lock and discreet reminders (UC-18), sync merge with
-tombstones (§8.2), text scaling to 200% and a screen-reader pass (§8.14).
+Also built ahead of plan: the day-figures and hormone chart in Learn,
+app lock with a PIN, discreet reminders on Android, text size up to
+200%, safe-area layout and the Android back key.
+
+Left for E2: the anatomy drawings, the clinician report (UC-08), the
+sharing screens with invites and check-ins, accounts and sync merge with
+tombstones (§8.2), biometric unlock, reminders on Windows, and a
+screen-reader pass (§8.14).
 Iteration plan written at the end of E1.
 
 ---
