@@ -1,0 +1,67 @@
+name: Release
+
+# Push a tag like v0.1.0 and a Windows zip appears on the GitHub release
+# (arc42 §7.2). Android APK and the web app need signing keys and a server;
+# they join this workflow when those exist (docs/adr/ADR-003).
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  QT_VERSION: "6.8.3"
+
+jobs:
+  windows:
+    name: Windows zip
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt (MinGW)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          arch: win64_mingw
+          tools: tools_mingw1310 tools_ninja
+          cache: true
+
+      - name: Use Qt's MinGW and Ninja
+        shell: bash
+        run: |
+          echo "$IQTA_TOOLS/mingw1310_64/bin" >> "$GITHUB_PATH"
+          echo "$IQTA_TOOLS/Ninja" >> "$GITHUB_PATH"
+
+      - name: Build and test
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCADENCE_WERROR=ON
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+
+      - name: Package
+        shell: bash
+        run: |
+          name="Cadence-${GITHUB_REF_NAME}-windows-x64"
+          cmake --install build --prefix "dist/$name"
+          windeployqt --release --compiler-runtime --no-translations \
+            --qmldir ui "dist/$name/Cadence.exe"
+          (cd dist && 7z a -tzip "$name.zip" "$name")
+          echo "ZIP=dist/$name.zip" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-zip
+          path: ${{ env.ZIP }}
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "$ZIP" \
+            --title "Cadence $GITHUB_REF_NAME" --generate-notes \
+            || gh release upload "$GITHUB_REF_NAME" "$ZIP" --clobber
