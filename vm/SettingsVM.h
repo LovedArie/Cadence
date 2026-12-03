@@ -80,6 +80,8 @@ public:
     Q_INVOKABLE void loadSample();
     Q_INVOKABLE void exportTo(const QUrl &file);
     Q_INVOKABLE void importFrom(const QUrl &file);
+    /// The printable page for a clinician (UC-08), as one HTML file.
+    Q_INVOKABLE void saveReport(const QUrl &file, bool withName);
     Q_INVOKABLE void eraseEverything();
     /// "2026-12-03" for N days before today: the set-up date picker's values.
     Q_INVOKABLE QString daysAgoKey(int days) const;

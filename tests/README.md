@@ -22,7 +22,7 @@ Pick one when you're ready. Add it via CMake's `FetchContent` (search
   Q10) and the synthetic backtest (Q9, R-05, Q8).
 - **`app/`** — tests that need Qt Core: the golden fixture, the JSON
   codec and store, the atlas library, the view models' state and wording,
-  the app lock, the reminder service, the crypto layer (with published
+  the app lock, the reminder service, the page for a clinician, the crypto layer (with published
   test vectors, because Cadence compiles libsodium itself) and the share
   spike: a real client and the stub server over loopback, with every
   byte on the wire captured and searched for planted values (Q3).

@@ -6,6 +6,7 @@ qt_add_executable(app_tests
     GoldenTests.cpp
     LockTests.cpp
     ReminderServiceTests.cpp
+    ReportTests.cpp
     SharingTests.cpp
     StoreTests.cpp
     ViewModelTests.cpp

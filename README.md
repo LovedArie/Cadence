@@ -9,9 +9,10 @@ Android APK and iPhone web app planned.
 > **State (2026-12-03): first working app.** The rule engine (`core/`), a
 > local tracker in Qt Quick (Today, Calendar, log sheet, Insights, Learn,
 > Settings) and CI exist. The C++ core matches the prototype on the golden
-> fixture **to the day**. **Not built yet:** sharing, the account and
-> encrypted sync, app lock, reminders, the clinician report, Android and
-> web builds ([06_IterationPlan](docs/06_IterationPlan.md)).
+> fixture **to the day**. App lock, reminders, the clinician page and a
+> signed Android build exist too. **Not built yet:** the sharing screens,
+> the account and encrypted sync, and the web build
+> ([06_IterationPlan](docs/06_IterationPlan.md)).
 
 | Today | Calendar | Log sheet | Insights |
 |---|---|---|---|
@@ -29,9 +30,10 @@ Android APK and iPhone web app planned.
 | Shares on her terms | One scope per person, preview, pause, stop; private days; check-ins every 30 days |
 | Private by design | No account needed; data on the phone; end-to-end encrypted sync and sharing; no trackers |
 | On her phone | App lock with a PIN (hidden from the recent-apps view); discreet reminders before a period and for daily logging; text size up to 200% |
-| Honest flags | "Worth asking a clinician" when her logs cross a published line; a printable report |
+| Honest flags | "Worth asking a clinician" when her logs cross a published line; a printable page for a clinician (one HTML file, saved from Settings) |
 
-**Built so far, and not yet.** The tracker, Learn, app lock and reminders
+**Built so far, and not yet.** The tracker, Learn, app lock, reminders
+and the clinician page
 work in the app. Sharing and sync do not have screens yet: the
 encryption, the snapshot format and a stub server exist and are tested
 end to end (`tests/app/SharingTests.cpp`), but the app itself sends
@@ -65,6 +67,7 @@ the app is then `./build/ui/Cadence`.
 | `--theme light\|dark` | Forces the look instead of following the system |
 | `--size WxH` | Opens the window at this size, e.g. `420x1600` |
 | `--grab <dir>` | Saves a picture of every screen, then quits |
+| `--report <file.html>` | Writes the page for a clinician, then quits |
 
 Your log is one JSON file in the app's data folder
 (`%APPDATA%/Cadence/Cadence/cadence.json` on Windows). Settings → *Save a

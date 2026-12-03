@@ -44,6 +44,9 @@ public:
 
     /// UC-19: her data as plain JSON, saved where she chooses.
     bool exportTo(const QString &path);
+    /// Writes a whole file, replacing it safely; also takes an Android
+    /// content:// address from the system file picker.
+    static bool writeFile(const QString &path, const QByteArray &bytes);
     bool importFrom(const QString &path, QString *error = nullptr);
 
     /// Set when the data file could not be read and was moved aside.

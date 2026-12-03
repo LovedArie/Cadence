@@ -17,6 +17,8 @@
 
 #include <QCommandLineParser>
 #include <QDir>
+#include <QFileInfo>
+#include <QUrl>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
@@ -119,7 +121,11 @@ int main(int argc, char *argv[])
         QStringLiteral("light|dark"));
     const QCommandLineOption sizeOption(QStringLiteral("size"),
         QStringLiteral("Open the window at this size, e.g. 420x1600."), QStringLiteral("WxH"));
-    args.addOptions({dataOption, sampleOption, todayOption, grabOption, themeOption, sizeOption});
+    const QCommandLineOption reportOption(QStringLiteral("report"),
+        QStringLiteral("Write the page for a clinician to this file, then quit."),
+        QStringLiteral("file.html"));
+    args.addOptions({dataOption, sampleOption, todayOption, grabOption, themeOption, sizeOption,
+                     reportOption});
     args.process(app);
 
     if (args.value(themeOption) == QLatin1String("light"))
@@ -149,6 +155,10 @@ int main(int argc, char *argv[])
     InsightsVM insightsVm(&service);
     LearnVM learnVm(&service, &atlas);
     SettingsVM settingsVm(&service);
+    if (args.isSet(reportOption)) {
+        settingsVm.saveReport(QUrl::fromLocalFile(QFileInfo(args.value(reportOption)).absoluteFilePath()), false);
+        return settingsVm.message().startsWith(QLatin1String("Saved")) ? 0 : 1;
+    }
 
     // Sample mode sets no reminders: its log is made up.
     ReminderService reminders(&service, systemReminderBackend());

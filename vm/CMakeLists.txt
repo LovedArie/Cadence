@@ -6,6 +6,7 @@ qt_add_library(cadence_vm STATIC
     LearnVM.cpp LearnVM.h
     LockVM.cpp LockVM.h
     LogVM.cpp LogVM.h
+    ReportBuilder.cpp ReportBuilder.h
     SettingsVM.cpp SettingsVM.h
     TodayVM.cpp TodayVM.h
     Words.cpp Words.h

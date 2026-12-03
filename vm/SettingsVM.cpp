@@ -1,5 +1,7 @@
 #include "SettingsVM.h"
 
+#include "ReportBuilder.h"
+
 #include "Words.h"
 #include "core/Rules.h"
 #include "services/JsonCodec.h"
@@ -210,6 +212,18 @@ void SettingsVM::loadSample()
 {
     if (!m_service->loadSample())
         say(QStringLiteral("The sample data could not be loaded."));
+}
+
+void SettingsVM::saveReport(const QUrl &file, bool withName)
+{
+    const QString path = pathOf(file);
+    const QString shown = file.isLocalFile() ? path : QStringLiteral("the place you chose");
+    ReportBuilder::Options options;
+    options.withName = withName;
+    const QByteArray page = ReportBuilder::html(m_service->log(), m_service->today(), options).toUtf8();
+    say(CycleService::writeFile(path, page)
+            ? QStringLiteral("Saved to %1. Open it in a browser to print it or save it as a PDF.").arg(shown)
+            : QStringLiteral("Could not write to %1").arg(shown));
 }
 
 void SettingsVM::exportTo(const QUrl &file)

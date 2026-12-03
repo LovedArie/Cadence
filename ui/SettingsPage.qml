@@ -150,6 +150,17 @@ ScrollPage {
     }
 
     Card {
+        Heading { text: "For a clinician visit"; size: 17 }
+        Body { text: "One page with your last 6 cycles, anything worth asking about, signs that repeat and a temperature chart. Notes and private days’ details are left out. It is saved on this device; nothing is sent."; size: Theme.small }
+        ToggleRow {
+            id: reportName
+            text: "Put my name on it"
+            onToggled: (on) => checked = on
+        }
+        AppButton { Layout.fillWidth: true; text: "Save the page…"; onClicked: reportDialog.open() }
+    }
+
+    Card {
         Heading { text: "Your data"; size: 17 }
         Body { text: "Your log lives in one file on this device. Cadence has no account, no server and no trackers in this version."; size: Theme.small }
         AppButton { Layout.fillWidth: true; text: "Save a copy (JSON)…"; onClicked: exportDialog.open() }
@@ -175,6 +186,15 @@ ScrollPage {
         Body { text: SettingsVM.diagnostics; muted: true; size: Theme.tiny }
     }
 
+    FileDialog {
+        id: reportDialog
+        title: "Save the page for a clinician"
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "html"
+        nameFilters: ["Web pages (*.html)"]
+        currentFolder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
+        onAccepted: SettingsVM.saveReport(selectedFile, reportName.checked)
+    }
     FileDialog {
         id: exportDialog
         title: "Save a copy of your log"

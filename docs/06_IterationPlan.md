@@ -86,9 +86,10 @@ Log in QML, atlas content loader with provenance badges, flags, patterns.
 
 Also built ahead of plan: the day-figures and hormone chart in Learn,
 app lock with a PIN, discreet reminders on Android, text size up to
-200%, safe-area layout and the Android back key.
+200%, safe-area layout, the Android back key, and the page for a
+clinician (UC-08) as one self-contained HTML file.
 
-Left for E2: the anatomy drawings, the clinician report (UC-08), the
+Left for E2: the anatomy drawings, the
 sharing screens with invites and check-ins, accounts and sync merge with
 tombstones (§8.2), biometric unlock, reminders on Windows, and a
 screen-reader pass (§8.14).
