@@ -45,8 +45,10 @@ qt_add_qml_module(Cadence
         ScrollPage.qml
         SettingsPage.qml
         SetupPage.qml
+        SharePage.qml
         Theme.qml
         TodayPage.qml
+        ViewerView.qml
         ToggleRow.qml
 )
 

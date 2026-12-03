@@ -14,12 +14,18 @@ ApplicationWindow {
     color: Theme.paper
 
     property int currentTab: 0
+    property bool sharing: false
     readonly property bool setup: TodayVM.needsSetup
     readonly property string todayKey: TodayVM.todayKey
 
     // Android's back button: leave the current tab before leaving the app.
     onClosing: (close) => {
-        if (Qt.platform.os === "android" && !root.setup && !LockVM.locked && root.currentTab !== 0) {
+        if (Qt.platform.os !== "android" || root.setup || LockVM.locked)
+            return
+        if (root.sharing) {
+            close.accepted = false
+            sharePage.back()
+        } else if (root.currentTab !== 0) {
             close.accepted = false
             root.currentTab = 0
         }
@@ -58,7 +64,7 @@ ApplicationWindow {
 
     StackLayout {
         anchors.fill: parent
-        visible: !root.setup && !LockVM.locked
+        visible: !root.setup && !LockVM.locked && !root.sharing
         currentIndex: root.currentTab
 
         TodayPage {
@@ -70,11 +76,21 @@ ApplicationWindow {
         CalendarPage { onDayRequested: (key) => root.openDay(key) }
         InsightsPage { onTermRequested: (term) => root.showTerm(term) }
         LearnPage { objectName: "learnPage" }
-        SettingsPage {}
+        SettingsPage { onShareRequested: root.sharing = true }
+    }
+
+    SharePage {
+        id: sharePage
+        objectName: "sharePage"
+        anchors.fill: parent
+        // No tab bar here, so keep clear of the system's buttons ourselves.
+        anchors.bottomMargin: SafeArea.margins.bottom
+        visible: root.sharing && !root.setup && !LockVM.locked
+        onClosed: root.sharing = false
     }
 
     footer: Rectangle {
-        visible: !root.setup && !LockVM.locked
+        visible: !root.setup && !LockVM.locked && !root.sharing
         // The bar's colour runs under the system's navigation buttons; its
         // tabs stay above them.
         readonly property real inset: SafeArea.margins.bottom

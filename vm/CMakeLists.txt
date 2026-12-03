@@ -8,6 +8,7 @@ qt_add_library(cadence_vm STATIC
     LogVM.cpp LogVM.h
     ReportBuilder.cpp ReportBuilder.h
     SettingsVM.cpp SettingsVM.h
+    ShareVM.cpp ShareVM.h
     TodayVM.cpp TodayVM.h
     Words.cpp Words.h
 )

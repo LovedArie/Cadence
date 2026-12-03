@@ -10,8 +10,9 @@ Android APK and iPhone web app planned.
 > local tracker in Qt Quick (Today, Calendar, log sheet, Insights, Learn,
 > Settings) and CI exist. The C++ core matches the prototype on the golden
 > fixture **to the day**. App lock, reminders, the clinician page and a
-> signed Android build exist too. **Not built yet:** the sharing screens,
-> the account and encrypted sync, and the web build
+> signed Android build exist too, and so does sharing, against a small
+> stub server. **Not built yet:** a server fit for the internet, the
+> account and encrypted sync, and the web build
 > ([06_IterationPlan](docs/06_IterationPlan.md)).
 
 | Today | Calendar | Log sheet | Insights |
@@ -27,17 +28,23 @@ Android APK and iPhone web app planned.
 | Calendar & log | A period day in two taps; signs, feelings, temperature, tests, notes for any day |
 | Learns her | Predictions as a **range** from her own cycles, narrowing as she logs; temperature and LH tests confirm ovulation and teach her luteal length; a personal chance for every day (fertile day and pregnancy, never shown as 0%); patterns from her logs |
 | Explains | "Today in your body" from the Female Cycle Atlas, mapped onto **her** cycle day; the whole atlas in Learn's tabs (anatomy, hormones, the cycle, fertility, the pill, sex drive, life stages, ancestry, glossary, sources), with provenance badges |
-| Shares on her terms | One scope per person, preview, pause, stop; private days; check-ins every 30 days |
+| Shares on her terms | One scope per person, preview, pause, stop; private days; check-ins every 30 days. Two phones pair with a one-use six-word code; no account |
 | Private by design | No account needed; data on the phone; end-to-end encrypted sync and sharing; no trackers |
 | On her phone | App lock with a PIN (hidden from the recent-apps view); discreet reminders before a period and for daily logging; text size up to 200% |
 | Honest flags | "Worth asking a clinician" when her logs cross a published line; a printable page for a clinician (one HTML file, saved from Settings) |
 
-**Built so far, and not yet.** The tracker, Learn, app lock, reminders
-and the clinician page
-work in the app. Sharing and sync do not have screens yet: the
-encryption, the snapshot format and a stub server exist and are tested
-end to end (`tests/app/SharingTests.cpp`), but the app itself sends
-nothing and the Android package does not ask for internet access.
+**Built so far, and not yet.** The tracker, Learn, app lock, reminders,
+the clinician page and sharing work in the app. Sharing is off until a
+server address is typed on the Share screen; until then nothing is sent.
+The only server so far is a stub for trials on one machine
+(`cadence-server`, built with the app): no TLS, no rate limit. Sync
+between her own devices is not built.
+
+**Try sharing on one PC:** start `build/cadence-server.exe`, then two
+copies of the app with different `--data` files and
+`--server http://127.0.0.1:8437`. Create a share in one, type its code
+in the other. For a phone, `adb reverse tcp:8437 tcp:8437` lets the
+phone reach the same server at the same address.
 
 What it will **not** do: act as birth control, show "safe days", or
 diagnose anything ([Vision → Out of scope](docs/01_Vision.md#out-of-scope)).
@@ -68,6 +75,8 @@ the app is then `./build/ui/Cadence`.
 | `--size WxH` | Opens the window at this size, e.g. `420x1600` |
 | `--grab <dir>` | Saves a picture of every screen, then quits |
 | `--report <file.html>` | Writes the page for a clinician, then quits |
+| `--server <address>` | Uses this Cadence server for sharing |
+| `--accept "<six words>"` | Developer aid: accepts an invite code at start |
 
 Your log is one JSON file in the app's data folder
 (`%APPDATA%/Cadence/Cadence/cadence.json` on Windows). Settings → *Save a

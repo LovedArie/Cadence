@@ -68,7 +68,7 @@ E2 pulled forward (the local tracker), because the core ported cleanly:
 | C++ matches the prototype on the shared fixture | **Done, to the day** | `tests/app/GoldenTests.cpp` |
 | Backtest on a long synthetic set | Done: 87% of 1,800 predictions inside the range (target 75–90%); every unlogged period caught, no false alarm | `tests/core/BacktestTests.cpp` |
 | Recompute ≤ 50 ms over 10 years | ~2 ms on a desktop; **not yet measured on a phone** | same file |
-| Share spike + traffic capture | **Done in one process**: sealed snapshot through a stub server over loopback, opened by a second identity; 0 of 20 planted values on the wire or on the server's disk. Not yet across two real devices | `tests/app/SharingTests.cpp`, `tests/app/CryptoTests.cpp` |
+| Share spike + traffic capture | **Done**: sealed snapshot through a stub server, opened by a second identity; 0 of 20 planted values on the wire or on the server's disk. Tried across two real devices (phone → desktop) with the full invite flow | `tests/app/SharingTests.cpp`, `tests/app/CryptoTests.cpp` |
 | QML month grid on Android and in Safari | **Windows and Android** (signed APK on a Galaxy S21 Ultra, Android 15). Safari / WebAssembly not tried | `ui/CalendarPage.qml`, `tools/package_android.py` |
 | ADRs updated | ADR-007 and ADR-011 carry the evidence so far; all stay Proposed | `docs/adr/` |
 | Question bank updated | Done (section X, "The app") | `question-bank.md` |
@@ -86,11 +86,13 @@ Log in QML, atlas content loader with provenance badges, flags, patterns.
 
 Also built ahead of plan: the day-figures and hormone chart in Learn,
 app lock with a PIN, discreet reminders on Android, text size up to
-200%, safe-area layout, the Android back key, and the page for a
-clinician (UC-08) as one self-contained HTML file.
+200%, safe-area layout, the Android back key, the page for a
+clinician (UC-08) as one self-contained HTML file, and sharing
+(UC-11 to UC-15) with invite codes, tried between a phone and the
+desktop app through the stub server.
 
-Left for E2: the anatomy drawings, the
-sharing screens with invites and check-ins, accounts and sync merge with
+Left for E2: the anatomy drawings, a server fit for the internet (TLS,
+limits, deployment), OpenSSL in the Android build, accounts and sync merge with
 tombstones (§8.2), biometric unlock, reminders on Windows, and a
 screen-reader pass (§8.14).
 Iteration plan written at the end of E1.

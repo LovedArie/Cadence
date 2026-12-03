@@ -5,10 +5,11 @@
     android:installLocation="auto"
     android:versionCode="-- %%INSERT_VERSION_CODE%% --"
     android:versionName="-- %%INSERT_VERSION_NAME%% --">
-    <!-- Cadence: permissions are listed by hand. Qt's own list would add
-         internet and storage access (the network code is linked for the
-         sharing spike), and the app uses neither: nothing leaves the phone
-         until sharing has a screen and she switches it on. -->
+    <!-- Cadence: permissions are listed by hand; Qt's own list would add
+         storage access and network-state, which the app does not use. -->
+    <!-- Cadence: sharing (UC-11). Used only after she types a server
+         address on the Share screen; until then nothing is sent. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- %%INSERT_FEATURES -->
     <!-- Cadence: reminders (UC-21). Asked for only when she switches one on. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -28,6 +29,7 @@
         android:icon="-- %%INSERT_APP_ICON%% --"
         android:enableOnBackInvokedCallback="false"
         android:allowBackup="false"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:fullBackupOnly="false">
         <activity
             android:name="org.qtproject.qt.android.bindings.QtActivity"

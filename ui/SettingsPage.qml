@@ -8,6 +8,7 @@ import Cadence.Backend
 ScrollPage {
     id: page
     title: "Settings"
+    signal shareRequested()
 
     Card {
         Heading { text: "You"; size: 17 }
@@ -162,7 +163,7 @@ ScrollPage {
 
     Card {
         Heading { text: "Your data"; size: 17 }
-        Body { text: "Your log lives in one file on this device. Cadence has no account, no server and no trackers in this version."; size: Theme.small }
+        Body { text: "Your log lives in one file on this device. Cadence has no account and no trackers. Nothing is sent anywhere unless you turn sharing on."; size: Theme.small }
         AppButton { Layout.fillWidth: true; text: "Save a copy (JSON)…"; onClicked: exportDialog.open() }
         AppButton { Layout.fillWidth: true; text: "Open a saved copy…"; onClicked: importDialog.open() }
         AppButton { Layout.fillWidth: true; text: "Replace with sample data"; onClicked: sampleConfirm.open() }
@@ -176,8 +177,19 @@ ScrollPage {
     }
 
     Card {
+        Heading { text: "Sharing"; size: 17 }
+        Body {
+            text: ShareVM.available
+                  ? "Sharing with " + ShareVM.shares.length + (ShareVM.shares.length === 1 ? " person" : " people") + ". Each sees only what you chose, locked so only their phone can open it."
+                  : "Off. Nothing leaves this device. You can share chosen parts of your cycle with someone, or view what someone shares with you."
+            size: Theme.small
+        }
+        AppButton { Layout.fillWidth: true; text: "Open sharing"; onClicked: page.shareRequested() }
+    }
+
+    Card {
         Heading { text: "Not in this version yet"; size: 17 }
-        Body { text: "Sharing with another person, the optional account with encrypted sync and the clinician report are designed but not built. Nothing leaves this device."; size: Theme.small }
+        Body { text: "The optional account with encrypted sync between your own devices is designed but not built."; size: Theme.small }
     }
 
     Card {

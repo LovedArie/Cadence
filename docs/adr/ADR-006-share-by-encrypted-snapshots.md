@@ -78,6 +78,29 @@ random logs (Q10).
   the Viewer's key, not only the content. **Not built:** invites, the
   once-a-day schedule, check-ins, the Viewer's cache and every screen.
   The two "devices" were two identities in one test process.
+- **Built (2026-12-03), with three changes from the table above:**
+  1. *No account yet.* Two phones pair with a one-use six-word invite
+     code (66 random bits). Both stretch it with Argon2id into a mailbox
+     id, a key and a token; her phone leaves her public keys and the
+     share id on the server locked under that key, the Viewer's phone
+     answers with its own. The server never sees the code, so it can
+     neither read nor answer an invite; it drops it after 48 hours and
+     accepts one answer only. "She sees which account accepted" becomes
+     the six-word fingerprint, shown on both phones. When accounts
+     exist (UC-17), bind a share to the accepting account as well.
+  2. *A scope change is sent at once*, not with the next daily
+     snapshot: when she removes a layer, the Viewer should lose it now.
+     Daily publishing still hides *when she logs*.
+  3. *The Viewer's phone keeps the opened view* (not the sealed bytes)
+     until the server says "not shared", then deletes it.
+  Shown by `tests/app/SharingFlowTests.cpp` (two phones in one process)
+  and by hand between a Galaxy S21 Ultra and the desktop app through
+  the stub server: invite, accept, matching fingerprints, the chosen
+  layers only, stop → empty server folder → "Not shared right now".
+  **Not built:** background publishing on Android (it publishes when
+  the app opens), a server fit for the internet, TLS on Android (Qt
+  for Android ships without OpenSSL; it has to be added before an
+  https server can be reached from the phone).
 - **Revisit if:** testers need same-day period notices — then add an
   opt-in "tell Alex when my period starts" event, still sealed.
 

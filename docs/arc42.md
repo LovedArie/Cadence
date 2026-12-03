@@ -155,9 +155,9 @@ Source: [`diagrams/context.puml`](../diagrams/context.puml).
 
 Source: [`diagrams/building_blocks.puml`](../diagrams/building_blocks.puml).
 Built: `core/`, `services/` (local parts, app lock, reminders, `Crypto`
-and the snapshot path), `vm/`, `ui/`, and a stub of `server/` that
-stores snapshots only. Planned: accounts, sync, invites and the sharing
-screens.
+and sharing), `vm/`, `ui/`, and a stub of `server/` that stores sealed
+snapshots and invite hand-offs. Planned: accounts, sync and a server
+fit for the internet.
 
 | Block | Responsibility | Depends on | Code |
 |---|---|---|---|
@@ -205,9 +205,10 @@ or merge yet (they arrive with sync).
 
 Built: `CycleService`, `JsonStore` (with `JsonCodec`), `AtlasLibrary`,
 `AppLock`, `ReminderService`, `Platform`, `Crypto`, `WordCode`,
-`SnapshotCodec`, and the first part of `ShareService` (build, publish,
-fetch, stop). `VaultSync`, `ViewerService` and the rest of
-`ShareService` are planned.
+`SnapshotCodec`, `ShareService` (the network client) and `Sharing`
+(shares, invites, daily publish, pause/stop, check-ins, and the
+Viewer's side, which the table below calls `ViewerService`).
+`VaultSync` is planned.
 
 | Class | Job |
 |---|---|
@@ -690,7 +691,10 @@ Full register: [05_RiskList.md](05_RiskList.md). The top ones:
 | Reminders exist on Android only | Windows needs its own backend | When the Windows app is used daily |
 | libsodium is compiled by Cadence's own CMake file, reference code only | Its autotools build does not run under MinGW or the NDK without extra tools | If a release changes its source layout: the vector test fails first |
 | The stub server has no TLS, accounts or rate limit, and reads one request per connection | It exists to prove the snapshot path | Before it listens on anything but localhost |
-| Two-device evidence is two identities in one test process | No sharing screens yet | First build with a share screen |
+| Sharing pairs phones by invite code, with no account behind it | Accounts are not built | With UC-17: bind shares to accounts too |
+| Her sharing keys and the Viewer's cached view sit in a plain file beside the log | Same as the log itself | With the vault (`VaultSync`) |
+| The Android app cannot reach an https server yet | Qt for Android ships without OpenSSL | Before the first real server: bundle OpenSSL, test on the phone |
+| Snapshots are published when the app opens, not in the background | Needs an Android worker | If Viewers see stale days in practice |
 | No tombstones or per-day merge in `CycleLog` (§8.2) | Nothing syncs yet | With `VaultSync` |
 | Smoke test checks that screens load, not how they look | Off-screen rendering has no fonts on Windows | When a UI regression gets through |
 

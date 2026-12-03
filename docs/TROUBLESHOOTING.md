@@ -247,3 +247,38 @@ beside the other headers, not into a separate folder.
 **PREVENT**
 When changing the libsodium version, update the URL and the hash
 together and run the crypto tests.
+
+### The screenshot tour locked the desktop app with PIN 1234
+
+**SYMPTOM**
+After `Cadence --data some.json --grab dir`, the desktop app opens on
+"Cadence is locked".
+
+**CAUSE**
+The tour's last picture is the lock screen, for which it sets a PIN.
+Only `--sample` uses throw-away preferences; with `--data` the PIN went
+into the device's real preferences.
+
+**FIX**
+The tour sets a PIN only in sample mode. To clear one set this way:
+unlock with 1234, then Settings → App lock → remove the PIN.
+
+**PREVENT**
+Developer aids that write settings must check they are in sample mode.
+
+### Android: the app cannot reach a test server over http
+
+**SYMPTOM**
+Sharing works between two desktop copies but the phone never reaches
+`http://192.168.x.x:8437`.
+
+**CAUSE**
+`android/res/xml/network_security_config.xml` allows unencrypted
+connections to this device only (127.0.0.1), on purpose.
+
+**FIX**
+`adb reverse tcp:8437 tcp:8437`, then use `http://127.0.0.1:8437` on
+the phone.
+
+**PREVENT**
+A real server is https; do not widen the cleartext rule.

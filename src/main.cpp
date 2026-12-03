@@ -13,6 +13,7 @@
 #include "vm/LockVM.h"
 #include "vm/LogVM.h"
 #include "vm/SettingsVM.h"
+#include "vm/ShareVM.h"
 #include "vm/TodayVM.h"
 
 #include <QCommandLineParser>
@@ -38,7 +39,8 @@ namespace {
 /// Developer aid (`--grab <dir>`): saves a picture of every screen, then
 /// quits. Used by the smoke test, to check the UI without clicking through
 /// it, and for the README.
-void grabScreens(QQuickWindow *window, const QString &dir, LockVM *lock)
+void grabScreens(QQuickWindow *window, const QString &dir, LockVM *lock, ShareVM *share,
+                 bool throwAwayPreferences)
 {
     QDir().mkpath(dir);
     struct Shot {
@@ -62,18 +64,40 @@ void grabScreens(QQuickWindow *window, const QString &dir, LockVM *lock)
              }
          }},
         {"settings", tab(4)},
+        {"share", [=] { window->setProperty("sharing", true); }},
+        {"share-preview", [=] {
+             if (auto *p = child("sharePage")) {
+                 const QVariantMap scope{{QStringLiteral("period"), true}, {QStringLiteral("predict"), true},
+                                         {QStringLiteral("phase"), true}, {QStringLiteral("fertile"), true},
+                                         {QStringLiteral("body"), true}};
+                 QMetaObject::invokeMethod(p, "showPreview", Q_ARG(QVariant, scope),
+                                           Q_ARG(QVariant, QStringLiteral("Alex")), Q_ARG(QVariant, false));
+             }
+         }},
+        {"share-view", [=] { // the first cycle shared with this device, if any
+             if (auto *p = child("sharePage")) {
+                 p->setProperty("previewScope", QVariant::fromValue(nullptr));
+                 const QVariantList viewing = share->viewing();
+                 if (!viewing.isEmpty())
+                     p->setProperty("viewingId", viewing.first().toMap().value(QStringLiteral("id")));
+             }
+         }},
         {"log", [=] {
+             window->setProperty("sharing", false);
              window->setProperty("currentTab", 0);
              QMetaObject::invokeMethod(window, "openDay",
                                        Q_ARG(QVariant, window->property("todayKey")));
          }},
-        // Last: the lock screen. In sample mode the PIN lives in a
-        // throw-away preferences file.
-        {"lock", [=] {
+    });
+    // Last: the lock screen. Only in sample mode, where the PIN lives in
+    // a throw-away preferences file: this must never set a PIN on the
+    // device's real preferences.
+    if (throwAwayPreferences) {
+        shots->push_back({"lock", [=] {
              lock->setPin(QStringLiteral("1234"));
              lock->lockNow();
-         }},
-    });
+         }});
+    }
     auto *timer = new QTimer(window);
     auto step = std::make_shared<std::size_t>(0);
     QObject::connect(timer, &QTimer::timeout, window, [=] {
@@ -121,11 +145,16 @@ int main(int argc, char *argv[])
         QStringLiteral("light|dark"));
     const QCommandLineOption sizeOption(QStringLiteral("size"),
         QStringLiteral("Open the window at this size, e.g. 420x1600."), QStringLiteral("WxH"));
+    const QCommandLineOption serverOption(QStringLiteral("server"),
+        QStringLiteral("Use this Cadence server for sharing, e.g. http://127.0.0.1:8437."),
+        QStringLiteral("address"));
+    const QCommandLineOption acceptOption(QStringLiteral("accept"),
+        QStringLiteral("Developer aid: accept this invite code at start."), QStringLiteral("code"));
     const QCommandLineOption reportOption(QStringLiteral("report"),
         QStringLiteral("Write the page for a clinician to this file, then quit."),
         QStringLiteral("file.html"));
     args.addOptions({dataOption, sampleOption, todayOption, grabOption, themeOption, sizeOption,
-                     reportOption});
+                     reportOption, serverOption, acceptOption});
     args.process(app);
 
     if (args.value(themeOption) == QLatin1String("light"))
@@ -160,6 +189,20 @@ int main(int argc, char *argv[])
         return settingsVm.message().startsWith(QLatin1String("Saved")) ? 0 : 1;
     }
 
+    // Sharing keeps its own file beside the log; sample mode keeps none.
+    const WordCode wordCode;
+    QString sharingPath;
+    if (args.isSet(dataOption))
+        sharingPath = args.value(dataOption) + QStringLiteral(".sharing");
+    else if (!args.isSet(sampleOption))
+        sharingPath = QFileInfo(JsonStore::defaultPath()).dir().filePath(QStringLiteral("sharing.json"));
+    Sharing sharing(&service, &wordCode, sharingPath);
+    if (args.isSet(serverOption))
+        sharing.setServer(args.value(serverOption));
+    ShareVM shareVm(&sharing, &service);
+    if (args.isSet(acceptOption))
+        shareVm.accept(args.value(acceptOption));
+
     // Sample mode sets no reminders: its log is made up.
     ReminderService reminders(&service, systemReminderBackend());
     if (!args.isSet(sampleOption)) {
@@ -176,10 +219,12 @@ int main(int argc, char *argv[])
     AppLock appLock(args.isSet(sampleOption) ? &noPreferences : &preferences);
     LockVM lockVm(&appLock, &service);
     QObject::connect(&app, &QGuiApplication::applicationStateChanged, &lockVm,
-                     [&lockVm, &settingsVm](Qt::ApplicationState state) {
+                     [&lockVm, &settingsVm, &sharing](Qt::ApplicationState state) {
                          lockVm.setActive(state == Qt::ApplicationActive);
-                         if (state == Qt::ApplicationActive)
+                         if (state == Qt::ApplicationActive) {
                              settingsVm.recheckPermission();
+                             sharing.sync(); // today's snapshots, and fresh copies
+                         }
                      });
 
     const char *const uri = "Cadence.Backend";
@@ -190,6 +235,8 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance(uri, 1, 0, "LearnVM", &learnVm);
     qmlRegisterSingletonInstance(uri, 1, 0, "SettingsVM", &settingsVm);
     qmlRegisterSingletonInstance(uri, 1, 0, "LockVM", &lockVm);
+    qmlRegisterSingletonInstance(uri, 1, 0, "ShareVM", &shareVm);
+    sharing.sync();
 
     // A phone left open overnight must not keep showing yesterday.
     QTimer midnight;
@@ -214,7 +261,7 @@ int main(int argc, char *argv[])
     }
     if (args.isSet(grabOption)) {
         if (auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst()))
-            grabScreens(window, args.value(grabOption), &lockVm);
+            grabScreens(window, args.value(grabOption), &lockVm, &shareVm, args.isSet(sampleOption));
     }
     return app.exec();
 }
