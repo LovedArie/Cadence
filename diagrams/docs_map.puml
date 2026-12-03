@@ -1,0 +1,53 @@
+@startuml docs_map
+' How the template's documents point at each other.
+' Rule: one fact, one home. Arrows mean "links to, doesn't copy".
+
+title Cadence — how the docs fit together
+skinparam shadowing false
+skinparam defaultFontName Arial
+
+package "Requirements and plans (Larman's UP)" {
+  file "01 Vision" as vis
+  file "02 Use cases" as uc
+  file "03 Supplementary spec\n(quality wishes in words)" as ss
+  file "04 Glossary" as glo
+  file "05 Risk list" as risk
+  file "08 Development case\n(which docs this project uses)" as dc
+  file "research/similar-apps.md\n(evidence)" as res
+}
+
+folder "prototypes/cadence-prototype\n(clickable, implements §8)" as proto
+folder "data/atlas\n(education content)" as atlas
+
+package "Architecture" {
+  file "arc42.md\n(the one architecture document)" as arc
+  file "adr/ADR-0NN-*.md\n(one decision each)" as adr
+  file "diagrams/*.puml" as dia
+}
+
+package "Shipping" {
+  file "rollout/\n(how: step by step)" as ro
+  file "deploy/\n(config files for the box)" as dep
+}
+
+file "question-bank.md\n(review, never a quiz)" as qb
+
+dc --> arc : names it the\nSW Architecture Document
+arc --> vis : §1 summary
+arc --> uc : §1, §6
+arc --> ss : §2, §10 turn wishes\ninto testable scenarios
+arc --> risk : §11
+arc --> glo : §12
+arc --> adr : §9 index only
+arc --> dia : embeds
+arc --> ro : §7 deployment
+adr --> ro : ADR-002/003 say why
+ro --> dep : copies onto the box
+qb ..> arc : asks about
+qb ..> adr
+qb ..> ro
+adr --> res : cites
+vis --> res : problem evidence
+arc --> proto : §8 rules\nimplemented in JS
+arc --> atlas : §8.12 provenance
+@enduml

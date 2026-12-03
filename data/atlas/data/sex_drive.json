@@ -1,0 +1,104 @@
+{
+  "framing": "Desire is a brain state, not an organ. The things that change it are mostly not hormones.",
+
+  "two_patterns": [
+    {
+      "name": "Spontaneous desire",
+      "sequence": ["Desire", "Arousal", "Sex"],
+      "detail": "Desire arrives on its own. You want sex, then you get aroused."
+    },
+    {
+      "name": "Responsive desire",
+      "sequence": ["Willing to start", "Arousal begins", "Desire appears", "It feels good"],
+      "detail": "Arousal starts first. The wanting follows it.",
+      "note": "Many people mostly run this pattern, especially in long relationships. It is not a problem. It is simply not the pattern films show."
+    }
+  ],
+
+  "cycle_effect": {
+    "pattern": "Higher in the fertile window, peaking around ovulation day, dropping in the luteal phase.",
+    "estradiol": "pushes desire up",
+    "progesterone": "pushes desire down",
+    "testosterone": "no measurable day-to-day effect once the other two were accounted for",
+    "daily_series_note": "A relative-desire series (0-100, average pattern) is in cycle_days.json as relative_desire. It is a schematic shape, not measured values.",
+    "source": "Roney & Simmons; 43 women tracked daily with salivary hormones"
+  },
+
+  "predictor_strength": {
+    "unit": "strength of association with desire that day",
+    "rows": [
+      { "predictor": "Is it the weekend?", "coefficient": 0.38 },
+      { "predictor": "Progesterone (pushes down)", "coefficient": 0.20 },
+      { "predictor": "Estradiol (pushes up)", "coefficient": 0.16 },
+      { "predictor": "Testosterone", "coefficient": 0.0, "note": "no effect" }
+    ],
+    "interpretation": "Whether it was the weekend predicted desire more strongly than any hormone did. The cycle tilts the odds. It does not run the show."
+  },
+
+  "what_moves_it": [
+    { "factor": "Sleep and tiredness", "direction": "strong", "detail": "One of the biggest everyday effects, and the easiest to miss." },
+    { "factor": "Stress and workload", "direction": "strong", "detail": "Chronic stress suppresses the GnRH pulses that run the whole system." },
+    { "factor": "Depression and anxiety", "direction": "strong down", "detail": "Low desire is a core symptom of depression, before any medication is involved." },
+    { "factor": "Antidepressants (SSRIs)", "direction": "strong down", "detail": "The single most under-discussed cause." },
+    { "factor": "Pain during sex", "direction": "strong down", "detail": "If it hurts, desire drops. The fix is treating the pain, not the desire." },
+    { "factor": "Relationship context", "direction": "strong", "detail": "Safety, resentment, novelty and how the other person responds all register." },
+    { "factor": "Hormonal contraception", "direction": "mixed", "detail": "Most people are unaffected. A minority go either way." },
+    { "factor": "Menstrual cycle", "direction": "small", "detail": "Real and measurable, but smaller than sleep or stress." },
+    { "factor": "Menopause", "direction": "down, treatable", "detail": "Often through dryness and pain rather than desire itself." },
+    { "factor": "Breastfeeding", "direction": "down", "detail": "High prolactin suppresses the cycle and usually desire with it. It reverses." },
+    { "factor": "Thyroid, anaemia, chronic illness", "direction": "down", "detail": "Worth ruling out before anything else. All are treatable." }
+  ],
+
+  "antidepressants": {
+    "sexual_side_effects_pct": { "antidepressants_overall": "up to 70", "ssris": "up to 80" },
+    "clinic_study": {
+      "n": 452,
+      "women_reporting_any_sexual_difficulty_pct": 88.7,
+      "raised_spontaneously_pct": 34.5,
+      "reported_when_asked_directly_pct": 56.9,
+      "implication": "Nobody asks."
+    },
+    "better_option": "Bupropion scored far better than SSRIs, SNRIs and vortioxetine in the same study.",
+    "note": "A known, common, manageable side effect, not a personal failing. Worth raising with a prescriber."
+  },
+
+  "hormonal_contraception": {
+    "mechanism": "The estrogen in combined pills makes the liver produce more SHBG, a protein that binds testosterone. More SHBG means less free testosterone.",
+    "consequence": "Every combined pill is anti-androgenic to some degree. Newer progestins raise SHBG more.",
+    "shbg_rise_by_method": { "vaginal_ring_pct": 306, "pills_pct": 56 },
+    "outcome": "Despite that, most people report no change in desire. A small group goes up. A small group goes down.",
+    "advice": "If yours dropped after starting a method, that is a real thing that happens, and switching method is a reasonable conversation to have."
+  },
+
+  "after_menopause": {
+    "framing": "The common cause is not desire itself. It is that sex starts to hurt, and desire follows the pain down.",
+    "condition": "Genitourinary syndrome of menopause (GSM)",
+    "study": {
+      "n": 385,
+      "met_criteria_pct": 74,
+      "vaginal_dryness_pct": 78,
+      "discomfort_or_pain_during_sex_pct": 61,
+      "reduced_lubrication_pct": 71,
+      "note": "The last two figures are among those who were sexually active."
+    },
+    "treatment": "Treatable and badly under-treated. Local estrogen, moisturisers and lubricants all work."
+  },
+
+  "when_low_desire_is_a_problem": {
+    "survey_n": 31581,
+    "population": "US women",
+    "reported_low_desire_pct": 38.7,
+    "low_desire_with_distress_pct": 10,
+    "diagnosis_name": "HSDD (hypoactive sexual desire disorder)",
+    "key_point": "The dividing line is distress, not frequency. Wanting sex less than someone else is not a disorder.",
+    "source": "PRESIDE study"
+  },
+
+  "testosterone_testing": {
+    "finding": "There is no testosterone level that separates women with sexual problems from women without one.",
+    "guidance": "The international consensus statement says no cut-off exists and that a blood testosterone level should not be used to diagnose low desire.",
+    "only_evidence_based_use": "HSDD after menopause",
+    "premenopausal": "The same panel found the data insufficient to recommend it.",
+    "source": "Global Consensus Position Statement on testosterone therapy in women, 2019"
+  }
+}

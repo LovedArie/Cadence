@@ -1,0 +1,107 @@
+# myapp — this app's Caddy site block.
+#
+# Lives on the box at /etc/caddy/sites/myapp.caddy. The box's main
+# Caddyfile imports every file in that folder (Caddyfile.main.example), so
+# adding an app is adding one file, and removing it is deleting one.
+#
+# BEFORE USE, replace three placeholders (docs/rollout/03_add_app_to_server.md):
+#   myapp        -> this app's short name
+#   example.com  -> your domain
+#   MYAPP_PORT   -> this app's loopback port (unique on the box)
+# Caddy does NOT catch a forgotten one: `caddy validate` passes with the
+# port placeholder still in it (tested, Caddy 2.6.2). The runbook's grep
+# check catches it; don't skip that step.
+#
+# After any edit:
+#   caddy validate --config /etc/caddy/Caddyfile && systemctl reload caddy
+#
+# THE RULE THIS ENCODES: Caddy is the only thing that talks to myapp-server.
+# The server binds 127.0.0.1 and never sees a request Caddy has not already
+# parsed. That is what makes a small hand-written server safe on a public box.
+# Why: docs/adr/ADR-002-deploy-behind-caddy.md
+
+myapp.example.com {
+	# ---- 1. Downloads: the Android APK --------------------------------------
+	#
+	# Served by Caddy, NEVER by your server. Serving files means parsing
+	# paths, and a hand-written parser that mishandles "../" hands out the
+	# whole disk. Caddy has solved static files for years; don't write that
+	# code at all.
+	#
+	#   https://myapp.example.com/download/myapp.apk
+	handle_path /download/* {
+		root * /var/www/myapp
+		file_server browse
+	}
+
+	# ---- 2. The web app (Qt for WebAssembly), for iPhones ------------------
+	#
+	# SAME ORIGIN as the API below. The app's calls are then not
+	# cross-origin at all (no CORS), and one certificate covers everything.
+	# The origin is also where the browser keeps the app's data (IndexedDB),
+	# so it must never change. Copy build-wasm/serve/* to
+	# /var/www/myapp-app/, then FIX THE MODES (docs/rollout/05_iphone_web.md).
+
+	# /app without the slash would load the page with the wrong base, and
+	# every relative link in it (qtloader.js, the .wasm) would miss.
+	redir /app /app/ 308
+
+	handle /app/* {
+		root * /var/www/myapp-app
+		uri strip_prefix /app
+
+		# COMPRESSION. The .wasm is ~20+ MB raw and about a third of that
+		# compressed: the difference between a fine first load on a phone and
+		# an abandoned one.
+		#
+		# The match block is NOT decoration. In Caddy 2.6.x, `encode` on its
+		# own skips application/wasm, so the one huge file stays raw while the
+		# small ones get compressed (TickTimer served 24 MB for ten days).
+		# Naming `match` REPLACES the default list, so the useful defaults
+		# are repeated here.
+		encode zstd gzip {
+			match {
+				header Content-Type text/*
+				header Content-Type application/json*
+				header Content-Type application/javascript*
+				header Content-Type application/xhtml+xml*
+				header Content-Type image/svg+xml*
+				header Content-Type application/wasm*
+				header Content-Type application/manifest+json*
+			}
+		}
+
+		# CACHING: stored, but checked every time ("no-cache" means "ask
+		# first", not "don't store"). Qt's file names never change between
+		# builds, so "immutable" would freeze phones on an old build forever.
+		# A 304 costs one small round trip and is always right.
+		#
+		# WRITTEN ORDER IS NOT RUN ORDER. Caddy sorts directives into a fixed
+		# order, and `header` runs BEFORE `uri strip_prefix`. So these
+		# matchers see the path WITH /app still on it. That is why the exact
+		# path below says /app/, and why the rest match by file ending, which
+		# works before or after the strip. (TickTimer's rules matched
+		# nothing for a month because they were written without /app.)
+		@revalidate path /app/ *.html *.js *.wasm *.webmanifest
+		header @revalidate Cache-Control "no-cache"
+
+		# Icons really don't change, and being wrong about one costs nothing.
+		header /app/icons/* Cache-Control "public, max-age=2592000"
+
+		file_server
+	}
+
+	# ---- 3. Everything else: the API server, on loopback --------------------
+	#
+	# TLS is automatic: Caddy gets and renews a Let's Encrypt certificate for
+	# the name at the top. The web app NEEDS https (an https page cannot call
+	# a plain-http API), and Android refuses plain-http downloads by default.
+	#
+	# reverse_proxy sets X-Forwarded-For. Trust it in your server only when
+	# the peer is 127.0.0.1 (i.e. this proxy). Behind a Cloudflare Tunnel,
+	# add the header_up line from docs/rollout/02_new_server.md.
+	reverse_proxy 127.0.0.1:MYAPP_PORT
+}
+
+# NOT here: rate limiting. Stock Caddy has no rate_limit directive (it needs
+# a custom build), so login brakes belong in the server itself.

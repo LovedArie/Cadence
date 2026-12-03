@@ -1,0 +1,54 @@
+# myapp-server as a systemd service.
+#
+# Lives on the box at /etc/systemd/system/myapp.service.
+# Replace myapp and MYAPP_PORT first (docs/rollout/03_add_app_to_server.md),
+# then:
+#   systemctl daemon-reload
+#   systemctl enable --now myapp
+#   systemctl status myapp          <- running?
+#   journalctl -u myapp -n 30       <- what did it print?
+#
+# THE CONTRACT every server built from this template follows, so this file
+# works unchanged for each new app:
+#   --bind  address to listen on  (127.0.0.1 here; "any" only for LAN tests)
+#   --port  its loopback port     (unique on the box)
+#   --data  its data folder       (/var/lib/<name>, nothing else)
+# and it answers GET /version with its version as JSON, so you can prove
+# from outside which build is live.
+
+[Unit]
+Description=myapp server
+After=network.target
+
+[Service]
+# A user of its own: this process needs nothing but its own data folder.
+# An account with no other business on the box is the cheapest way to
+# shrink the damage a bug can do.
+User=myapp
+Group=myapp
+
+# --bind 127.0.0.1 may already be the default. Say it anyway: this is the
+#   line someone reads when they wonder why the port can't be reached from
+#   outside, and the answer should be visible, not implied.
+# --invite (optional): an invite code keeps "create account" from being an
+#   open sign-up on the internet. Delete the line if your app has no accounts.
+ExecStart=/usr/local/bin/myapp-server \
+    --data /var/lib/myapp \
+    --port MYAPP_PORT \
+    --bind 127.0.0.1 \
+    --invite CHANGE-ME
+
+Restart=on-failure
+RestartSec=5
+
+# Ordinary systemd hardening. Nothing exotic; all of it free.
+# ProtectSystem=strict makes the whole disk read-only for this process,
+# except the folder named in ReadWritePaths.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/myapp
+
+[Install]
+WantedBy=multi-user.target

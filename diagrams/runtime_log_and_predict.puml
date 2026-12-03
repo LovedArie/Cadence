@@ -1,0 +1,36 @@
+@startuml runtime_log_and_predict
+' arc42 §6 R1 — log a period day and see the new prediction (UC-01).
+' Re-render: plantuml -tpng -o rendered diagrams/runtime_log_and_predict.puml
+
+title R1 — Log a period day, see the new prediction
+skinparam shadowing false
+skinparam defaultFontName Arial
+autonumber
+
+actor Tracker
+participant "Today\n(QML)" as ui
+participant LogVM
+participant CycleService as cs
+participant JsonStore as store
+participant "core/\nCycleDeriver" as derive
+participant "core/\nPredictor" as pred
+participant "core/\nFlagRules +\nPatternFinder" as rules
+participant TodayVM
+
+Tracker -> ui : taps "Medium"
+ui -> LogVM : setFlow(today, Medium)
+LogVM -> cs : upsertDay(record)
+cs -> cs : CycleLog::upsert
+cs -> store : save(log)
+note right of store : QSaveFile:\nwrite temp file,\nthen rename.\nA crash keeps\nthe old file.
+store --> cs : ok
+cs -> derive : derive(log)
+derive --> cs : cycles\n(new cycle starts today:\nno bleeding in 7 days)
+cs -> pred : predict(cycles, today)
+pred --> cs : Prediction\n(range, most likely,\nexplanation)
+cs -> rules : flags(cycles), patterns(cycles, log)
+rules --> cs : HealthFlags, Patterns
+cs -> TodayVM : changed()
+TodayVM -> ui : "Cycle day 1 — period started"\n+ new range
+note over cs, rules : recompute ≤ 50 ms\nfor 10 years of logs (Q8)
+@enduml

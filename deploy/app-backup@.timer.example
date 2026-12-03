@@ -1,0 +1,26 @@
+# Nightly schedule for app-backup@NAME.service (template, see that file).
+#
+#   systemctl enable --now app-backup@myapp.timer
+#   systemctl list-timers 'app-backup@*'       <- every app's next run
+#
+# A timer starts the service with the same name, so app-backup@myapp.timer
+# starts app-backup@myapp.service.
+
+[Unit]
+Description=Nightly backup of /var/lib/%i
+
+[Timer]
+# 03:00 local time: a moment nobody is using the apps.
+OnCalendar=*-*-* 03:00:00
+
+# THE LINE THAT MATTERS ON A MACHINE THAT SLEEPS. A run missed while the
+# machine was off fires as soon as it is back up, instead of being skipped.
+# Nearly free on a VPS; essential on a home Raspberry Pi.
+Persistent=true
+
+# Spread the start, so several apps' backups don't all hit the disk at
+# the same second.
+RandomizedDelaySec=15m
+
+[Install]
+WantedBy=timers.target

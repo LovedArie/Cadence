@@ -1,0 +1,76 @@
+# ADR-006: Share through per-person encrypted snapshots, filtered by scope
+
+- **Status:** Proposed
+- **Date:** 2026-12-03
+- **Deciders:** owner
+- **Supersedes:** —
+- **Traces to:** QG3 Her control, Q5, Q10, R-03, UC-11 … UC-15
+
+## Context
+
+She wants several people to see different things: dates for her sister,
+dates + phase for her partner. Existing apps share with one person
+(Clue, Flo), or share a fixed view
+([research §6](../research/similar-apps.md#6-sharing)). Sharing can also
+be used to watch and control someone (reproductive coercion). And the
+server must not read anything (ADR-005).
+
+## Decision
+
+Each share is **one Viewer + one scope**. Her phone builds a
+**shared view** for each Viewer — only the layers in that scope — and
+publishes it as a **snapshot** sealed to that Viewer's key.
+
+| Rule | Why |
+|---|---|
+| Scope items: period days, predictions, today's phase, fertile-day estimate, body signs, feelings, temperature & tests | Granular enough for real relations, few enough to understand |
+| **Never** shareable: notes, sex, private days | Most sensitive; no scope switch exists for them |
+| Phase without period scope shows the phase **name only**, not the cycle day | A cycle day would reveal the period start |
+| Snapshots refresh at most **once a day** (+ "Update now") and carry the date only | A Viewer can't watch when she logs |
+| Server keeps only the **latest** snapshot per share | No history to subpoena |
+| Stop or pause deletes the server snapshot at once; the Viewer's app deletes its copy on next open and shows "Not shared right now" — the same words for stop, pause and expiry | Quiet, neutral; she may be stopping because she's unsafe |
+| Check-in every 30 days per share; "Stop all sharing" one tap away | Sharing stays a current choice, not a forgotten setting |
+| Invite code: one use, 48 h; she sees which account accepted | A leaked code can be caught and stopped |
+| Optional fingerprint (6 words) on both phones | Detects a server that swapped keys |
+
+The filter is a **pure function** in `core/` (`ShareFilter`), so "a
+private day never appears in any shared view" is a property test over
+random logs (Q10).
+
+## Consequences
+
+- Each Viewer costs one encryption per day — trivial.
+- Viewers need a Cadence account (to hold a key pair).
+- Viewers can't get live updates. A period that starts at 9:00 shows
+  the next day. Accepted: timing privacy matters more.
+- Her phone must publish; if she doesn't open Cadence for days, the
+  snapshot goes stale and the Viewer sees "Last updated 3 days ago".
+  Android can publish in the background; the web app can't.
+- Nothing can make a Viewer forget what they already saw. The stop
+  dialog says so.
+
+## Alternatives considered
+
+| Option | Why not |
+|---|---|
+| Give the Viewer the vault key (read-only vault access) | They'd see everything; no scope; can't revoke without re-keying the vault |
+| One scope for everyone | Fails the persona (partner vs sister) |
+| Server-side filtering | The server would need to read the data (breaks ADR-005) |
+| Live sync of shared data | Lets a Viewer watch when she logs — a control tool |
+| Push notification to the Viewer on stop | Draws attention to the stop; she may need it quiet |
+
+## Assumptions and evidence
+
+- **Assumes:** Viewers accept daily freshness (Clue/Flo show plans, not
+  live states, too).
+- **Accept when:** E1 share spike works across two devices, Q10's
+  property test passes, and two people try the prototype's share flow
+  without confusion.
+- **Revisit if:** testers need same-day period notices — then add an
+  opt-in "tell Alex when my period starts" event, still sealed.
+
+## Sources
+
+- [research/similar-apps.md](../research/similar-apps.md) §6 (Clue, Flo,
+  Natural Cycles, Apple; NNEDV; Massey; Mozilla).
+- Prototype: `prototypes/cadence-prototype/` → Share tab.

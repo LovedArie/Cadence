@@ -1,0 +1,21 @@
+# The box's MAIN Caddyfile. Holds nothing about any one app.
+#
+# Lives at /etc/caddy/Caddyfile. Every app adds its own site file to
+# /etc/caddy/sites/ (see myapp.caddy.example), and this one line pulls them
+# all in. One process owns ports 80 and 443 and routes by hostname:
+#
+#   ticktimer.example.com -> 127.0.0.1:8080
+#   ironlog.example.com   -> 127.0.0.1:8081
+#   myapp.example.com     -> 127.0.0.1:MYAPP_PORT
+#
+# Set up once per box: docs/rollout/02_new_server.md.
+# After any change:
+#   caddy validate --config /etc/caddy/Caddyfile && systemctl reload caddy
+
+{
+	# Optional: Let's Encrypt emails this address before a certificate
+	# expires (it only would if renewal kept failing).
+	# email you@example.com
+}
+
+import /etc/caddy/sites/*.caddy

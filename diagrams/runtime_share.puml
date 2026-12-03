@@ -1,0 +1,46 @@
+@startuml runtime_share
+' arc42 §6 R2 — a share's life: publish, view, stop (UC-11, UC-15, UC-13).
+' Re-render: plantuml -tpng -o rendered diagrams/runtime_share.puml
+
+title R2 — A share's life: publish, view, stop
+skinparam shadowing false
+skinparam defaultFontName Arial
+autonumber
+
+box "Maya's phone" #F3F5F4
+participant ShareService as ss
+participant "core/\nShareFilter" as filter
+participant "Crypto\n(libsodium)" as crypto
+end box
+participant "cadence-server\n(ciphertext only)" as srv
+box "Alex's phone" #E6E9F3
+participant ViewerService as vs
+participant "Viewer screen" as vui
+end box
+
+== Publish (once a day, or "Update now") ==
+ss -> filter : build(log, prediction,\nscope = {period, predict, phase}, today)
+filter --> ss : SharedView\n(no private days,\nno notes, no sex)
+ss -> crypto : pad to 16 KB,\nseal to Alex's public key,\nsign with Maya's key
+crypto --> ss : sealed snapshot
+ss -> srv : PUT /v1/snapshots/{shareId}
+srv -> srv : overwrite: keep\nonly the latest
+
+== View ==
+vui -> vs : open "Maya's cycle"
+vs -> srv : GET /v1/snapshots/{shareId}
+srv --> vs : 200 sealed snapshot
+vs -> vs : verify Maya's signature,\nopen with Alex's secret key
+vs --> vui : only the scope's layers\n"Updated once a day"
+
+== Stop (quiet) ==
+ss -> srv : DELETE /v1/snapshots/{shareId}\nDELETE /v1/shares/{shareId}
+srv --> ss : 204 (≤ 5 s, Q5)
+ss -> ss : forget Alex's key;\nadd to her activity list
+note over srv, vs : No push to Alex.\nHe finds out only when he opens the app.
+vui -> vs : later: open "Maya's cycle"
+vs -> srv : GET /v1/snapshots/{shareId}
+srv --> vs : 404
+vs -> vs : delete local copy
+vs --> vui : "Not shared right now"\n(same words for stop, pause, expiry)
+@enduml

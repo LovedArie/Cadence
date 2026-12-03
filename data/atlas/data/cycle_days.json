@@ -1,0 +1,506 @@
+[
+  {
+    "day": 1,
+    "phase": "menstrual",
+    "endometrium_mm": 4,
+    "cervical_mucus": "Menstrual flow",
+    "cervical_mucus_note": "Nothing assessable while bleeding.",
+    "waking_temp_c": 36.4,
+    "in_fertile_window_pct": 0.6,
+    "conception_pct_if_intercourse": null,
+    "note": "Progesterone has crashed. The lining detaches and bleeding starts. Day 1 is the first day of full flow.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 15,
+      "lh": 10,
+      "fsh": 38,
+      "progesterone": 6
+    },
+    "relative_desire": 30
+  },
+  {
+    "day": 2,
+    "phase": "menstrual",
+    "endometrium_mm": 3,
+    "cervical_mucus": "Menstrual flow",
+    "cervical_mucus_note": "Nothing assessable while bleeding.",
+    "waking_temp_c": 36.4,
+    "in_fertile_window_pct": 0.9,
+    "conception_pct_if_intercourse": null,
+    "note": "Heaviest flow for most people. Prostaglandins contract the uterus to expel the lining — that is what cramps are.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 14,
+      "lh": 10,
+      "fsh": 42,
+      "progesterone": 5
+    },
+    "relative_desire": 28
+  },
+  {
+    "day": 3,
+    "phase": "menstrual",
+    "endometrium_mm": 2.2,
+    "cervical_mucus": "Menstrual flow",
+    "cervical_mucus_note": "Nothing assessable while bleeding.",
+    "waking_temp_c": 36.35,
+    "in_fertile_window_pct": 1.4,
+    "conception_pct_if_intercourse": null,
+    "note": "Flow lightens. FSH is already rising and recruiting the next batch of follicles.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 13,
+      "lh": 10,
+      "fsh": 44,
+      "progesterone": 5
+    },
+    "relative_desire": 30
+  },
+  {
+    "day": 4,
+    "phase": "menstrual",
+    "endometrium_mm": 2.5,
+    "cervical_mucus": "Menstrual flow",
+    "cervical_mucus_note": "Nothing assessable while bleeding.",
+    "waking_temp_c": 36.35,
+    "in_fertile_window_pct": 2,
+    "conception_pct_if_intercourse": null,
+    "note": "Bleeding tapering off. Estradiol is at its lowest point of the whole cycle.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 14,
+      "lh": 10,
+      "fsh": 42,
+      "progesterone": 5
+    },
+    "relative_desire": 34
+  },
+  {
+    "day": 5,
+    "phase": "menstrual",
+    "endometrium_mm": 3.2,
+    "cervical_mucus": "Menstrual flow",
+    "cervical_mucus_note": "Nothing assessable while bleeding.",
+    "waking_temp_c": 36.4,
+    "in_fertile_window_pct": 5,
+    "conception_pct_if_intercourse": null,
+    "note": "Flow usually ends. The lining is at its thinnest, about 2–3 mm.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 16,
+      "lh": 10,
+      "fsh": 38,
+      "progesterone": 5
+    },
+    "relative_desire": 38
+  },
+  {
+    "day": 6,
+    "phase": "follicular",
+    "endometrium_mm": 4,
+    "cervical_mucus": "Dry or sticky",
+    "cervical_mucus_note": "Hostile to sperm. Thick and acidic.",
+    "waking_temp_c": 36.4,
+    "in_fertile_window_pct": 10,
+    "conception_pct_if_intercourse": null,
+    "note": "A cohort of follicles competes. One begins to pull ahead of the others.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 19,
+      "lh": 10,
+      "fsh": 33,
+      "progesterone": 5
+    },
+    "relative_desire": 44
+  },
+  {
+    "day": 7,
+    "phase": "follicular",
+    "endometrium_mm": 4.8,
+    "cervical_mucus": "Dry or sticky",
+    "cervical_mucus_note": "Hostile to sperm. Thick and acidic.",
+    "waking_temp_c": 36.4,
+    "in_fertile_window_pct": 17,
+    "conception_pct_if_intercourse": null,
+    "note": "The dominant follicle is selected. The rest will break down and be reabsorbed.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 23,
+      "lh": 11,
+      "fsh": 29,
+      "progesterone": 5
+    },
+    "relative_desire": 50
+  },
+  {
+    "day": 8,
+    "phase": "follicular",
+    "endometrium_mm": 5.6,
+    "cervical_mucus": "Dry or sticky",
+    "cervical_mucus_note": "Hostile to sperm. Thick and acidic.",
+    "waking_temp_c": 36.4,
+    "in_fertile_window_pct": 25,
+    "conception_pct_if_intercourse": null,
+    "note": "Estradiol climbs. The lining starts rebuilding — the proliferative phase.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 28,
+      "lh": 11,
+      "fsh": 26,
+      "progesterone": 5
+    },
+    "relative_desire": 56
+  },
+  {
+    "day": 9,
+    "phase": "follicular",
+    "endometrium_mm": 6.5,
+    "cervical_mucus": "Creamy, white",
+    "cervical_mucus_note": "Becoming passable. Still not ideal.",
+    "waking_temp_c": 36.35,
+    "in_fertile_window_pct": 33,
+    "conception_pct_if_intercourse": "~10%",
+    "note": "Earliest realistic start of the fertile window: sperm could survive from here to an early ovulation.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 34,
+      "lh": 12,
+      "fsh": 24,
+      "progesterone": 5
+    },
+    "relative_desire": 63
+  },
+  {
+    "day": 10,
+    "phase": "follicular",
+    "endometrium_mm": 7.4,
+    "cervical_mucus": "Creamy, white",
+    "cervical_mucus_note": "Becoming passable. Still not ideal.",
+    "waking_temp_c": 36.35,
+    "in_fertile_window_pct": 41,
+    "conception_pct_if_intercourse": "~16%",
+    "note": "Cervical mucus turns wetter and more slippery. Sperm can now swim through it.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 42,
+      "lh": 12,
+      "fsh": 22,
+      "progesterone": 5
+    },
+    "relative_desire": 71
+  },
+  {
+    "day": 11,
+    "phase": "follicular",
+    "endometrium_mm": 8.3,
+    "cervical_mucus": "Wet, slippery",
+    "cervical_mucus_note": "Sperm can now survive here for days.",
+    "waking_temp_c": 36.3,
+    "in_fertile_window_pct": 48,
+    "conception_pct_if_intercourse": "~14%",
+    "note": "Estradiol rising steeply. Energy and libido often rise alongside it.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 55,
+      "lh": 14,
+      "fsh": 22,
+      "progesterone": 5
+    },
+    "relative_desire": 79
+  },
+  {
+    "day": 12,
+    "phase": "follicular",
+    "endometrium_mm": 9.1,
+    "cervical_mucus": "Wet, slippery",
+    "cervical_mucus_note": "Sperm can now survive here for days.",
+    "waking_temp_c": 36.3,
+    "in_fertile_window_pct": 54,
+    "conception_pct_if_intercourse": "~27%",
+    "note": "Estradiol near peak. Mucus is clear and stretchy. This is the day most likely to be fertile.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 72,
+      "lh": 22,
+      "fsh": 26,
+      "progesterone": 6
+    },
+    "relative_desire": 88
+  },
+  {
+    "day": 13,
+    "phase": "ovulatory",
+    "endometrium_mm": 9.8,
+    "cervical_mucus": "Clear, stretchy",
+    "cervical_mucus_note": "Egg-white consistency. Peak fertility sign.",
+    "waking_temp_c": 36.25,
+    "in_fertile_window_pct": 54,
+    "conception_pct_if_intercourse": "~31%",
+    "note": "The LH surge. Ovulation follows roughly 36 hours later.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 100,
+      "lh": 95,
+      "fsh": 58,
+      "progesterone": 8
+    },
+    "relative_desire": 95
+  },
+  {
+    "day": 14,
+    "phase": "ovulatory",
+    "endometrium_mm": 10.4,
+    "cervical_mucus": "Clear, stretchy",
+    "cervical_mucus_note": "Egg-white consistency. Peak fertility sign.",
+    "waking_temp_c": 36.35,
+    "in_fertile_window_pct": 50,
+    "conception_pct_if_intercourse": "~33%",
+    "note": "Ovulation. The follicle ruptures and releases the egg. Some feel a one-sided twinge, called mittelschmerz.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 62,
+      "lh": 55,
+      "fsh": 34,
+      "progesterone": 12
+    },
+    "relative_desire": 100
+  },
+  {
+    "day": 15,
+    "phase": "ovulatory",
+    "endometrium_mm": 10.9,
+    "cervical_mucus": "Thickening",
+    "cervical_mucus_note": "Progesterone is closing it down.",
+    "waking_temp_c": 36.7,
+    "in_fertile_window_pct": 44,
+    "conception_pct_if_intercourse": null,
+    "note": "The egg is gone within 24 hours. Progesterone rises and waking temperature steps up about 0.3°C.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 42,
+      "lh": 18,
+      "fsh": 20,
+      "progesterone": 22
+    },
+    "relative_desire": 84
+  },
+  {
+    "day": 16,
+    "phase": "luteal",
+    "endometrium_mm": 11.3,
+    "cervical_mucus": "Thick plug",
+    "cervical_mucus_note": "Sealed. Sperm cannot pass.",
+    "waking_temp_c": 36.72,
+    "in_fertile_window_pct": 37,
+    "conception_pct_if_intercourse": null,
+    "note": "Mucus thickens into a plug and the cervix closes. The window is shut for this cycle.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 40,
+      "lh": 12,
+      "fsh": 17,
+      "progesterone": 36
+    },
+    "relative_desire": 70
+  },
+  {
+    "day": 17,
+    "phase": "luteal",
+    "endometrium_mm": 11.7,
+    "cervical_mucus": "Thick plug",
+    "cervical_mucus_note": "Sealed. Sperm cannot pass.",
+    "waking_temp_c": 36.72,
+    "in_fertile_window_pct": 31,
+    "conception_pct_if_intercourse": null,
+    "note": "The corpus luteum is in charge now. The lining turns secretory — stocked with glycogen.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 45,
+      "lh": 11,
+      "fsh": 16,
+      "progesterone": 50
+    },
+    "relative_desire": 60
+  },
+  {
+    "day": 18,
+    "phase": "luteal",
+    "endometrium_mm": 12.1,
+    "cervical_mucus": "Thick plug",
+    "cervical_mucus_note": "Sealed. Sperm cannot pass.",
+    "waking_temp_c": 36.75,
+    "in_fertile_window_pct": 26,
+    "conception_pct_if_intercourse": null,
+    "note": "Progesterone climbing hard. Many people feel calmer or sleepier.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 52,
+      "lh": 11,
+      "fsh": 15,
+      "progesterone": 62
+    },
+    "relative_desire": 54
+  },
+  {
+    "day": 19,
+    "phase": "luteal",
+    "endometrium_mm": 12.5,
+    "cervical_mucus": "Thick plug",
+    "cervical_mucus_note": "Sealed. Sperm cannot pass.",
+    "waking_temp_c": 36.75,
+    "in_fertile_window_pct": 21,
+    "conception_pct_if_intercourse": null,
+    "note": "The implantation window opens, roughly 6–10 days after ovulation.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 58,
+      "lh": 11,
+      "fsh": 15,
+      "progesterone": 74
+    },
+    "relative_desire": 50
+  },
+  {
+    "day": 20,
+    "phase": "luteal",
+    "endometrium_mm": 12.8,
+    "cervical_mucus": "Thick plug",
+    "cervical_mucus_note": "Sealed. Sperm cannot pass.",
+    "waking_temp_c": 36.75,
+    "in_fertile_window_pct": 17,
+    "conception_pct_if_intercourse": null,
+    "note": "The lining is at its most receptive. If an embryo arrives, this is when it embeds.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 62,
+      "lh": 11,
+      "fsh": 15,
+      "progesterone": 84
+    },
+    "relative_desire": 48
+  },
+  {
+    "day": 21,
+    "phase": "luteal",
+    "endometrium_mm": 13,
+    "cervical_mucus": "Thick plug",
+    "cervical_mucus_note": "Sealed. Sperm cannot pass.",
+    "waking_temp_c": 36.72,
+    "in_fertile_window_pct": 13,
+    "conception_pct_if_intercourse": null,
+    "note": "Progesterone peaks. This is the day a blood test is taken to confirm ovulation happened.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 64,
+      "lh": 11,
+      "fsh": 15,
+      "progesterone": 90
+    },
+    "relative_desire": 46
+  },
+  {
+    "day": 22,
+    "phase": "luteal",
+    "endometrium_mm": 13,
+    "cervical_mucus": "Thick plug",
+    "cervical_mucus_note": "Sealed. Sperm cannot pass.",
+    "waking_temp_c": 36.72,
+    "in_fertile_window_pct": 11,
+    "conception_pct_if_intercourse": null,
+    "note": "Breast tenderness is common here — progesterone acting on the ducts.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 60,
+      "lh": 11,
+      "fsh": 16,
+      "progesterone": 88
+    },
+    "relative_desire": 44
+  },
+  {
+    "day": 23,
+    "phase": "luteal",
+    "endometrium_mm": 12.9,
+    "cervical_mucus": "Thick plug",
+    "cervical_mucus_note": "Sealed. Sperm cannot pass.",
+    "waking_temp_c": 36.7,
+    "in_fertile_window_pct": 9,
+    "conception_pct_if_intercourse": null,
+    "note": "With no embryo and no hCG, the corpus luteum begins to fail.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 52,
+      "lh": 11,
+      "fsh": 17,
+      "progesterone": 80
+    },
+    "relative_desire": 42
+  },
+  {
+    "day": 24,
+    "phase": "luteal",
+    "endometrium_mm": 12.7,
+    "cervical_mucus": "Thick plug",
+    "cervical_mucus_note": "Sealed. Sperm cannot pass.",
+    "waking_temp_c": 36.7,
+    "in_fertile_window_pct": 8,
+    "conception_pct_if_intercourse": null,
+    "note": "Progesterone falling. Premenstrual symptoms typically begin around now.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 44,
+      "lh": 11,
+      "fsh": 18,
+      "progesterone": 66
+    },
+    "relative_desire": 40
+  },
+  {
+    "day": 25,
+    "phase": "luteal",
+    "endometrium_mm": 12.4,
+    "cervical_mucus": "Thick plug",
+    "cervical_mucus_note": "Sealed. Sperm cannot pass.",
+    "waking_temp_c": 36.7,
+    "in_fertile_window_pct": 7,
+    "conception_pct_if_intercourse": null,
+    "note": "Estradiol and progesterone both dropping. Mood and sleep changes peak for many people.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 34,
+      "lh": 11,
+      "fsh": 20,
+      "progesterone": 48
+    },
+    "relative_desire": 38
+  },
+  {
+    "day": 26,
+    "phase": "luteal",
+    "endometrium_mm": 12,
+    "cervical_mucus": "Thick plug",
+    "cervical_mucus_note": "Sealed. Sperm cannot pass.",
+    "waking_temp_c": 36.65,
+    "in_fertile_window_pct": 6,
+    "conception_pct_if_intercourse": null,
+    "note": "The lining loses its hormonal support and starts to break down.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 26,
+      "lh": 11,
+      "fsh": 23,
+      "progesterone": 30
+    },
+    "relative_desire": 34
+  },
+  {
+    "day": 27,
+    "phase": "luteal",
+    "endometrium_mm": 11.4,
+    "cervical_mucus": "Thick plug",
+    "cervical_mucus_note": "Sealed. Sperm cannot pass.",
+    "waking_temp_c": 36.6,
+    "in_fertile_window_pct": 5,
+    "conception_pct_if_intercourse": null,
+    "note": "Spotting can start. Prostaglandins build up in the lining.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 18,
+      "lh": 11,
+      "fsh": 27,
+      "progesterone": 16
+    },
+    "relative_desire": 32
+  },
+  {
+    "day": 28,
+    "phase": "luteal",
+    "endometrium_mm": 10.6,
+    "cervical_mucus": "Thick plug",
+    "cervical_mucus_note": "Sealed. Sperm cannot pass.",
+    "waking_temp_c": 36.5,
+    "in_fertile_window_pct": 4,
+    "conception_pct_if_intercourse": null,
+    "note": "The corpus luteum dies. Hormones bottom out and the next cycle's day 1 arrives.",
+    "hormones_pct_of_own_peak": {
+      "estradiol": 13,
+      "lh": 11,
+      "fsh": 32,
+      "progesterone": 8
+    },
+    "relative_desire": 30
+  }
+]

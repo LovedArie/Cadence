@@ -1,0 +1,133 @@
+[
+  {
+    "id": "gnrh",
+    "name": "GnRH",
+    "source": "Hypothalamus",
+    "timing": "Released in pulses, every 60–90 min",
+    "what": "Gonadotropin-releasing hormone. The pacemaker. Its pulse frequency — not its amount — tells the pituitary whether to favour FSH or LH.",
+    "points": [
+      "Fast pulses favour LH. Slow pulses favour FSH.",
+      "Stress, not eating enough, and heavy training all slow these pulses down. That is exactly how periods go missing in those situations. It is not a vague “hormone imbalance”."
+    ],
+    "terms": [
+      {
+        "term": "Pulsatile",
+        "definition": "Released in bursts, not steadily"
+      },
+      {
+        "term": "HPO axis",
+        "definition": "Hypothalamus–pituitary–ovary loop"
+      }
+    ]
+  },
+  {
+    "id": "fsh",
+    "name": "FSH",
+    "source": "Pituitary",
+    "timing": "Peaks early, and again at mid-cycle",
+    "what": "Follicle-stimulating hormone. Recruits a cohort of follicles at the start of each cycle and drives their growth.",
+    "points": [
+      "Rising FSH in the forties signals a shrinking follicle pool — it is a standard marker of approaching menopause.",
+      "FSH falls through the week. One follicle needs the least FSH to survive, and that one takes over. The others shrink away."
+    ],
+    "terms": [
+      {
+        "term": "Cohort",
+        "definition": "The batch recruited each cycle"
+      },
+      {
+        "term": "Dominant follicle",
+        "definition": "The one that will ovulate"
+      }
+    ]
+  },
+  {
+    "id": "lh",
+    "name": "LH",
+    "source": "Pituitary",
+    "timing": "One sharp surge, ~36 h before ovulation",
+    "what": "Luteinising hormone. Its mid-cycle surge is the actual trigger that ruptures the follicle and releases the egg.",
+    "points": [
+      "Ovulation predictor kits detect this surge in urine. A positive test means ovulation is likely within about a day and a half.",
+      "After ovulation, LH supports the corpus luteum for its first days."
+    ],
+    "terms": [
+      {
+        "term": "Surge",
+        "definition": "Sudden sharp rise then fall"
+      },
+      {
+        "term": "OPK",
+        "definition": "Ovulation predictor kit, detects LH"
+      }
+    ]
+  },
+  {
+    "id": "e2",
+    "name": "Estradiol",
+    "source": "Ovary",
+    "timing": "Peaks just before ovulation",
+    "what": "The main estrogen, made by growing follicles. It rebuilds the uterine lining and thins cervical mucus so sperm can pass.",
+    "points": [
+      "This hormone reverses its own effect. At normal levels it holds LH down. But if it stays very high, it sets off the LH surge instead.",
+      "It also acts on bone, blood vessels, skin and brain. So when it drops at menopause, the effects reach far beyond the reproductive organs."
+    ],
+    "terms": [
+      {
+        "term": "Estradiol (E2)",
+        "definition": "The most potent natural estrogen"
+      },
+      {
+        "term": "Positive feedback",
+        "definition": "Output amplifies its own trigger"
+      }
+    ]
+  },
+  {
+    "id": "p4",
+    "name": "Progesterone",
+    "source": "Corpus luteum",
+    "timing": "Peaks ~7 days after ovulation",
+    "what": "Made by the corpus luteum. It converts the thickened lining into a receptive, nutrient-stocked surface and seals the cervix with thick mucus.",
+    "points": [
+      "It raises resting body temperature by about 0.3°C — the basis of temperature charting.",
+      "Its metabolite allopregnanolone acts on the same brain receptors as alcohol and benzodiazepines. Sensitivity to that shift is the leading explanation for PMDD.",
+      "Its withdrawal, not its presence, is what starts a period."
+    ],
+    "terms": [
+      {
+        "term": "Allopregnanolone",
+        "definition": "Brain-active progesterone metabolite"
+      },
+      {
+        "term": "Withdrawal",
+        "definition": "A hormone falling, causing an effect"
+      }
+    ]
+  },
+  {
+    "id": "hcg",
+    "name": "hCG & AMH",
+    "source": "Markers",
+    "timing": "hCG doubles every ~48 h early on",
+    "what": "Two hormones that are mostly useful as signals. hCG is made by an implanting embryo. AMH is made by small resting follicles.",
+    "points": [
+      "hCG is what every pregnancy test detects. It rescues the corpus luteum so progesterone stays high and no period comes.",
+      "AMH estimates how many follicles are left — ovarian reserve. It predicts quantity, not egg quality, and does not predict natural fertility well on its own."
+    ],
+    "terms": [
+      {
+        "term": "hCG",
+        "definition": "Human chorionic gonadotropin"
+      },
+      {
+        "term": "AMH",
+        "definition": "Anti-Müllerian hormone, a reserve marker"
+      },
+      {
+        "term": "Ovarian reserve",
+        "definition": "How many follicles remain"
+      }
+    ]
+  }
+]

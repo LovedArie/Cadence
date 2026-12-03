@@ -1,0 +1,29 @@
+@startuml context
+' arc42 §3 — Cadence as ONE box, and everything around it.
+' Re-render: plantuml -tpng -o rendered diagrams/context.puml
+
+title Cadence — context
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam rectangleBorderColor #45548A
+skinparam actorBorderColor #176B63
+left to right direction
+
+actor "Tracker\n(the woman whose\ncycle it is)" as tracker
+actor "Viewer\n(partner, friend,\nfamily she invites)" as viewer
+actor "Clinician\n(outside the system)" as clin
+
+rectangle "Cadence app\n(on her phone: log, predict,\nlearn, flags, share filter)" as app
+rectangle "Cadence app\n(on the Viewer's phone:\nread-only shared view)" as vapp
+rectangle "cadence-server\n(stores ciphertext only:\nvaults, snapshots, invites)" as srv
+rectangle "Female Cycle Atlas\n(bundled JSON content)" as atlas
+rectangle "OS notifications\n(local, discreet)" as notif
+
+tracker --> app : logs, scopes,\ninvites, stop
+app --> srv : encrypted vault +\nsealed snapshots (HTTPS)
+srv --> vapp : sealed snapshot\nfor that Viewer only
+viewer --> vapp : opens "Maya's cycle"
+atlas --> app : education\n+ provenance
+app --> notif : reminders\n(scheduled on the phone)
+tracker ..> clin : prints / sends\nthe report herself
+@enduml

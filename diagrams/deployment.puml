@@ -1,0 +1,51 @@
+@startuml deployment
+' arc42 §7 — the standard deployment pattern for apps made from this template.
+' Cadence: cadence renamed to cadence, PORT = 8083 (proposed; check ss -ltnp).
+' Re-render: plantuml -tpng -o rendered diagrams/deployment.puml
+' How to build it: docs/rollout/. Why: docs/adr/ADR-002, ADR-003.
+
+title Cadence — where it runs
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam nodesep 40
+skinparam ranksep 50
+
+node "Android phone" as android {
+  artifact "cadence.apk\n(signed release)" as apk
+}
+
+node "iPhone / any browser" as iphone {
+  artifact "/app/ web app\n(Add to Home Screen)" as web
+  database "IndexedDB\n(her log, kept per origin)" as idb
+}
+
+node "Your PC (Windows)" as pc {
+  artifact "Desktop app" as desk
+  folder "Backups\\cadence\n(off-box copy)" as offbox
+}
+
+cloud "Cloudflare DNS\ncadence.example.com → box\n(DNS only)" as dns
+
+node "The box (VPS, Ubuntu)" as box {
+  component "Caddy\n:80 :443 — the only public door\nTLS, routing by hostname" as caddy
+  component "cadence-server\n127.0.0.1:8083\nsystemd, user cadence" as srv
+  folder "/var/lib/cadence\n(ciphertext only:\nvaults, snapshots)" as data
+  folder "/var/www/cadence-app\n(web app files)" as wwwapp
+  folder "/var/www/cadence\n(APK)" as wwwapk
+  component "app-backup@cadence.timer\nnightly 03:00" as bk
+  folder "/var/backups/cadence\n(30 days)" as backups
+}
+
+apk --> caddy : HTTPS\n(ciphertext bodies)
+web --> caddy : HTTPS
+desk --> caddy : HTTPS
+web ..> idb : stores data
+dns ..> caddy : A record:\nname → box IP
+caddy --> srv : everything else\n(loopback)
+caddy --> wwwapp : /app/*
+caddy --> wwwapk : /download/*
+srv --> data : atomic writes
+bk --> data : reads
+bk --> backups : verified tarball
+backups ..> offbox : scp (by hand)
+@enduml

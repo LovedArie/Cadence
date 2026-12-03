@@ -1,0 +1,92 @@
+@startuml domain_model
+' arc42 §5.2 / §8.1 — core/ classes (planned). Only DayRecords are stored;
+' everything else is DERIVED on each recompute.
+' Re-render: plantuml -tpng -o rendered diagrams/domain_model.puml
+
+title Cadence — core domain model (planned)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+hide empty members
+
+class CycleLog <<aggregate root>> {
+  +upsert(DayRecord)
+  +remove(Date)
+  +merge(CycleLog other)
+}
+class DayRecord <<stored>> {
+  date : Date
+  flow : Flow
+  soak : bool
+  startsPeriod : optional<bool>
+  pain, feel, body : set<Sign>
+  mucus : optional<Mucus>
+  temp : optional<double>
+  tempDisturbed : bool
+  lh : optional<LhResult>
+  sex : bool
+  note : string
+  isPrivate : bool
+}
+class Cycle <<derived>> {
+  start : Date
+  length : optional<int>
+  periodLength : int
+  excluded : bool
+  suspectedGap : bool
+}
+class Ovulation <<derived>> {
+  cycleDay : int
+  marker : Marker
+}
+interface OvulationDetector {
+  +detect(Cycle, days) : optional<Ovulation>
+}
+class TemperatureShift
+class LhSurge
+class MucusPeak
+class OvulationResolver
+class CycleDeriver <<pure fabrication>> {
+  +derive(CycleLog) : vector<Cycle>
+}
+class Predictor <<pure fabrication>> {
+  +predict(cycles, today, prior) : Prediction
+}
+class Prediction <<derived>> {
+  nextStart : DateRange
+  mostLikely : Date
+  periodLength : int
+  ovulation : DateRange
+  fertileDays : DateRange
+  ahead : vector<DateRange>
+  explanation : Explanation
+}
+class PatternFinder
+class Pattern <<derived>>
+class FlagRules
+class HealthFlag <<derived>>
+class ShareFilter <<pure fabrication>> {
+  +build(log, prediction, scope, today) : SharedView
+}
+class ShareScope {
+  items : bitset
+}
+class SharedView <<derived>>
+
+CycleLog "1" *-- "*" DayRecord
+CycleDeriver ..> CycleLog : reads
+CycleDeriver ..> Cycle : creates
+Cycle "1" o-- "0..1" Ovulation
+OvulationResolver o-- "3" OvulationDetector
+OvulationDetector <|.. TemperatureShift
+OvulationDetector <|.. LhSurge
+OvulationDetector <|.. MucusPeak
+OvulationResolver ..> Ovulation : picks strongest
+Predictor ..> Cycle : learns from ≤ 12
+Predictor ..> Prediction : creates
+PatternFinder ..> Pattern
+FlagRules ..> HealthFlag
+ShareFilter ..> ShareScope : obeys
+ShareFilter ..> SharedView : creates
+ShareFilter ..> CycleLog : never copies\nprivate days, notes, sex
+@enduml

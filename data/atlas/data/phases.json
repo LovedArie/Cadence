@@ -1,0 +1,42 @@
+[
+  {
+    "key": "menstrual",
+    "label": "Menstrual",
+    "day_range": [
+      1,
+      5
+    ],
+    "body": "Prostaglandins make the uterus cramp. A whole period loses 30–40 mL of blood on average, and iron with it. Lower back ache and loose stools are common too. Prostaglandins cause those as well.",
+    "mind": "Energy is usually lowest here, driven by the hormone floor plus disrupted sleep and pain. Concentration takes a real hit when cramping is bad — this is a pain effect, not a mood disorder."
+  },
+  {
+    "key": "follicular",
+    "label": "Follicular",
+    "day_range": [
+      6,
+      12
+    ],
+    "body": "Rising estradiol rebuilds the lining, improves skin, and increases blood volume slightly. Many report better sleep and more physical capacity in training.",
+    "mind": "The phase most people describe as feeling most like themselves. Average effects on mood and verbal fluency are measurable but small — far smaller than day-to-day differences from sleep and stress."
+  },
+  {
+    "key": "ovulatory",
+    "label": "Ovulatory",
+    "day_range": [
+      13,
+      15
+    ],
+    "body": "Peak estradiol, peak cervical mucus, cervix high and soft. A one-sided twinge, light spotting, and a slight temperature dip then rise are all common.",
+    "mind": "Libido typically peaks in the few days before ovulation. Self-reported energy and sociability tend to be highest here."
+  },
+  {
+    "key": "luteal",
+    "label": "Luteal",
+    "day_range": [
+      16,
+      28
+    ],
+    "body": "Progesterone dominant. Breast tenderness, bloating, fluid retention, slightly higher resting heart rate and a ~0.3°C higher baseline temperature. Appetite often rises in the last week.",
+    "mind": "The most variable phase between people. Progesterone breaks down into allopregnanolone. That chemical acts on GABA receptors in the brain. Alcohol acts on the same system. Some people barely notice this shift. Others feel it strongly. 20–30% meet criteria for PMS. About 1.2–6.4% meet DSM-5 criteria for PMDD, where symptoms are confined to this phase and clear within days of bleeding starting."
+  }
+]

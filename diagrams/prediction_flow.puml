@@ -1,0 +1,49 @@
+@startuml prediction_flow
+' arc42 §6 R3 + §8.8 — how the Predictor decides, and where it learns.
+' Re-render: plantuml -tpng -o rendered diagrams/prediction_flow.puml
+
+title R3 — How Cadence predicts the next period (and learns)
+skinparam shadowing false
+skinparam defaultFontName Arial
+
+start
+:Derive cycles from day records
+(period start = bleeding, 7 dry days before,
+ ≥ 18 days since last start, or she said so);
+:Learning set = last ≤ 12 completed cycles;
+if (Suspected gap?\n> 45 days and > 1.6 × median) then (yes)
+  :Keep it out;
+  :Ask "Did you miss logging a period here?";
+else (no)
+endif
+if (She excluded the cycle?) then (yes)
+  :Keep it out;
+else (no)
+endif
+:Weighted mean μ and spread σ
+(newest × 1, then × 0.85 per cycle back,
+ blended with a prior worth one cycle);
+if (Ovulation confirmed THIS cycle?\n(temperature shift or LH positive)) then (yes)
+  #E0EDEB:Next start = ovulation + her luteal length L
+  range ± 1.28 σ_L  → NARROW;
+else (no)
+  :Next start = cycle start + μ
+  range ± 1.28 σ  → wider;
+  :Ovulation = estimate (μ − L), labelled "estimate";
+endif
+:Possible fertile days = earliest ovulation − 5
+→ latest ovulation (never called "safe" outside);
+if (Today past the range, no period?) then (yes)
+  :"Later than your usual range" + calm card;
+else (no)
+endif
+:Show range + most likely day
++ track record ("5 of your last 6");
+:When the period comes:
+the cycle joins the learning set;
+if (That cycle had a confirmed ovulation?) then (yes)
+  #E0EDEB:Its luteal length joins her luteal history → L updates;
+else (no)
+endif
+stop
+@enduml

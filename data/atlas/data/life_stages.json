@@ -1,0 +1,52 @@
+[
+  {
+    "age": "20 wks in utero",
+    "title": "Peak egg supply",
+    "body": "Every egg a person will ever have exists by now — about 6–7 million. The number only falls from here. The reproductive tract itself is structurally complete by about 12 weeks."
+  },
+  {
+    "age": "Birth",
+    "title": "1–2 million follicles",
+    "body": "Most have already been lost. The system then goes quiet: the hypothalamus actively suppresses GnRH pulses for the next decade."
+  },
+  {
+    "age": "~6–8 yrs",
+    "title": "Adrenarche",
+    "body": "The adrenal glands start making androgens. Body odour, oily skin, the first pubic and underarm hair. The ovaries are not involved yet."
+  },
+  {
+    "age": "~8–11 yrs",
+    "title": "Thelarche",
+    "body": "Breast buds — usually the first visible sign of true puberty, and driven by estradiol from waking ovaries. The growth spurt follows."
+  },
+  {
+    "age": "~12–13 yrs",
+    "title": "Menarche",
+    "body": "First period. It comes near the end of puberty, not the start. For the first 1–2 years, many cycles release no egg at all. Bleeding still happens. So these early cycles are often irregular, and you cannot predict the fertile window."
+  },
+  {
+    "age": "~15–30 yrs",
+    "title": "Peak reproductive years",
+    "body": "Regular ovulatory cycles, 24–38 days by FIGO's definition. Fertility per cycle peaks in the early-to-mid twenties at roughly 25–30% per cycle for a couple trying."
+  },
+  {
+    "age": "~32–37 yrs",
+    "title": "Decline begins",
+    "body": "Follicle loss accelerates. Egg quality falls too — more chromosomal errors — which is the larger factor. Cycles usually stay regular throughout, so nothing feels different."
+  },
+  {
+    "age": "~45–51 yrs",
+    "title": "Perimenopause",
+    "body": "FSH rises as the follicle pool thins. The follicular phase shortens first, so cycles get closer together, then become erratic. Hot flushes, broken sleep and mood changes come from estradiol swinging up and down. A low level on its own is not what causes them. Pregnancy is still possible."
+  },
+  {
+    "age": "Median ~51–52",
+    "title": "Menopause",
+    "body": "Defined retrospectively: 12 consecutive months with no period. It is a single day, identified a year later. Before 40 it is called premature ovarian insufficiency."
+  },
+  {
+    "age": "After",
+    "title": "Postmenopause",
+    "body": "Estradiol stays low permanently. Bone density falls fastest in the first 5 years. Vaginal and urethral tissue thins — treatable, and under-treated. Cardiovascular risk converges with men's."
+  }
+]

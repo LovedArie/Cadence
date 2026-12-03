@@ -1,0 +1,348 @@
+[
+  {
+    "id": "vulva",
+    "name": "Vulva",
+    "category": "External",
+    "size": "Everything visible from outside",
+    "what": "The collective name for all the external parts: mons pubis, labia majora and minora, clitoris, the vestibule, and the openings of the urethra and vagina.",
+    "points": [
+      "“Vagina” is often used to mean this. It does not — the vagina is the internal canal only.",
+      "Three separate openings sit here: urethra (urine), vagina, anus. They are not connected.",
+      "Appearance varies enormously between individuals and is not an indicator of anything."
+    ],
+    "terms": [
+      {
+        "term": "Mons pubis",
+        "definition": "Fatty pad over the pubic bone"
+      },
+      {
+        "term": "Vestibule",
+        "definition": "The area between the inner labia"
+      }
+    ]
+  },
+  {
+    "id": "clitoris",
+    "name": "Clitoris",
+    "category": "External",
+    "size": "9–11 cm total; ~2 cm visible",
+    "what": "The only human organ with no function other than pleasure. Most of it is inside the body. The visible glans sits on top of a body. That body splits into two crura (legs) and two bulbs. The bulbs wrap around the vaginal canal.",
+    "points": [
+      "It is erectile tissue, developmentally the same starting material as the penis.",
+      "Nerve density is the highest of any genital structure.",
+      "Its internal arms explain why the two are not really separate experiences anatomically."
+    ],
+    "terms": [
+      {
+        "term": "Glans",
+        "definition": "The small visible tip"
+      },
+      {
+        "term": "Crura",
+        "definition": "Two internal legs, anchored to bone"
+      },
+      {
+        "term": "Prepuce",
+        "definition": "The hood of skin covering the glans"
+      }
+    ]
+  },
+  {
+    "id": "labia",
+    "name": "Labia",
+    "category": "External",
+    "size": "Majora 7–12 cm long",
+    "what": "Two sets of folds. The labia majora are the outer, fatty, hair-bearing folds. The labia minora are the thinner inner folds, which may be larger or smaller than the outer ones.",
+    "points": [
+      "Inner labia being longer than outer is common and normal.",
+      "Left/right asymmetry is normal.",
+      "The minora have no fat and no hair; they are rich in nerves and blood vessels."
+    ],
+    "terms": [
+      {
+        "term": "Majora",
+        "definition": "Outer folds, with fat and hair"
+      },
+      {
+        "term": "Minora",
+        "definition": "Inner folds, thin and nerve-rich"
+      }
+    ]
+  },
+  {
+    "id": "hymen",
+    "name": "Hymen",
+    "category": "External",
+    "size": "A thin fringe, not a seal",
+    "what": "A thin rim of mucous tissue at the vaginal opening, usually crescent-shaped with a wide opening from birth. It thins and stretches naturally during puberty.",
+    "points": [
+      "It is not a membrane sealing anything shut, and it does not “break” like a barrier.",
+      "Its appearance cannot establish whether someone has had sex. Medical bodies worldwide reject “virginity testing” as both invalid and harmful.",
+      "Some people are born with very little hymenal tissue, some with more."
+    ],
+    "terms": [
+      {
+        "term": "Imperforate hymen",
+        "definition": "Rare: no opening; needs surgery"
+      }
+    ]
+  },
+  {
+    "id": "pelvicfloor",
+    "name": "Pelvic floor",
+    "category": "Support",
+    "size": "A muscular sling across the pelvic outlet",
+    "what": "The levator ani muscles and the perineal muscles together. They form a hammock. It holds up the bladder, uterus and rectum. It also controls both sphincters.",
+    "points": [
+      "Pregnancy, birth, chronic coughing and ageing all load this sling.",
+      "Weakness causes leaking and prolapse; excessive tension causes pain with penetration.",
+      "It is trainable in both directions — strengthening and releasing."
+    ],
+    "terms": [
+      {
+        "term": "Levator ani",
+        "definition": "The main sheet of pelvic floor muscle"
+      },
+      {
+        "term": "Perineum",
+        "definition": "Tissue between vaginal and anal openings"
+      }
+    ]
+  },
+  {
+    "id": "vagina",
+    "name": "Vagina",
+    "category": "Internal",
+    "size": "7–10 cm at rest, highly elastic",
+    "what": "A muscular, collapsible canal running from the vulva to the cervix. At rest its walls touch; it expands to accommodate and, in birth, dramatically.",
+    "points": [
+      "Self-cleaning. Lactobacilli keep pH acidic at about 3.8–4.5, which suppresses pathogens. Douching disrupts this and raises infection risk.",
+      "It has relatively few nerve endings in the upper two-thirds — most genital sensation is clitoral and vestibular.",
+      "It produces no urine. The urethra is a separate opening above it."
+    ],
+    "terms": [
+      {
+        "term": "Rugae",
+        "definition": "Ridged folds that allow stretch"
+      },
+      {
+        "term": "Lactobacilli",
+        "definition": "Bacteria that keep the vagina acidic"
+      },
+      {
+        "term": "Fornix",
+        "definition": "The recess around the cervix"
+      }
+    ]
+  },
+  {
+    "id": "cervix",
+    "name": "Cervix",
+    "category": "Internal",
+    "size": "2.5–3 cm; the os is pinhead-sized",
+    "what": "The lower neck of the uterus, projecting into the top of the vagina. Its central canal — the os — is the gatekeeper between the vagina and the uterine cavity.",
+    "points": [
+      "It produces the mucus that decides whether sperm can pass. This is the single most important variable in day-to-day fertility.",
+      "It changes position and firmness across the cycle: low and firm most of the time, higher, softer and slightly open around ovulation.",
+      "Cervical screening samples cells from where two tissue types meet — the transformation zone, where almost all cervical cancer starts."
+    ],
+    "terms": [
+      {
+        "term": "Os",
+        "definition": "The opening through the cervix"
+      },
+      {
+        "term": "Transformation zone",
+        "definition": "Where two cell types meet"
+      }
+    ]
+  },
+  {
+    "id": "uterus",
+    "name": "Uterus",
+    "category": "Internal",
+    "size": "~7.5 × 5 × 2.5 cm, about 60 g",
+    "what": "A hollow, thick-walled muscular organ roughly the shape and size of an upside-down pear. Its cavity is a narrow triangular slit, not a chamber.",
+    "points": [
+      "Three layers: perimetrium outside, myometrium (muscle) in the middle, endometrium lining the cavity.",
+      "At the end of pregnancy, the myometrium pushes harder for its weight than any other muscle in the body.",
+      "In pregnancy it expands from 60 g to around 1,000 g."
+    ],
+    "terms": [
+      {
+        "term": "Myometrium",
+        "definition": "The muscular middle wall"
+      },
+      {
+        "term": "Fundus",
+        "definition": "The rounded top of the uterus"
+      },
+      {
+        "term": "Anteverted",
+        "definition": "Tipped forward — the usual position"
+      }
+    ]
+  },
+  {
+    "id": "endometrium",
+    "name": "Endometrium",
+    "category": "Internal",
+    "size": "2 mm after a period → ~13 mm",
+    "what": "The lining of the uterine cavity. Every cycle it is built up again and then shed. Estradiol makes it thicker. Progesterone then fills it with glands and nutrients. When progesterone falls, it sheds.",
+    "points": [
+      "A period is this layer detaching. The blood is incidental.",
+      "Its receptive window — when an embryo can implant — is roughly days 6–10 after ovulation.",
+      "Endometriosis is this tissue type growing outside the uterus, where it still responds to the cycle and causes pain."
+    ],
+    "terms": [
+      {
+        "term": "Proliferative",
+        "definition": "Thickening phase, estrogen-driven"
+      },
+      {
+        "term": "Secretory",
+        "definition": "Nutrient-stocked phase, progesterone-driven"
+      }
+    ]
+  },
+  {
+    "id": "tubes",
+    "name": "Fallopian tubes",
+    "category": "Internal",
+    "size": "10–12 cm each, lumen ~1 mm",
+    "what": "Two narrow tubes running from near each ovary to the top corners of the uterus. They are not attached to the ovary — the fringed end drapes over it and sweeps the released egg in.",
+    "points": [
+      "Fertilisation happens here, in the wide ampulla section — not in the uterus.",
+      "Cilia and muscular waves move the embryo toward the uterus over about 5 days.",
+      "If it implants in the tube instead, that is an ectopic pregnancy: a medical emergency, since the tube cannot stretch."
+    ],
+    "terms": [
+      {
+        "term": "Fimbriae",
+        "definition": "Finger-like fringes that catch the egg"
+      },
+      {
+        "term": "Ampulla",
+        "definition": "Wide section where fertilisation occurs"
+      },
+      {
+        "term": "Cilia",
+        "definition": "Microscopic hairs that sweep in one direction"
+      }
+    ]
+  },
+  {
+    "id": "ovaries",
+    "name": "Ovaries",
+    "category": "Internal",
+    "size": "~3 × 1.5 × 1 cm — almond-sized",
+    "what": "Two organs with two jobs at the same time. They store eggs and release them. They are also the main hormone gland of the cycle: they make estradiol and progesterone.",
+    "points": [
+      "They usually alternate roughly between cycles, but not strictly — it is not a tidy left-right rota.",
+      "They sit free in the pelvis, held by ligaments, not sealed to the tubes.",
+      "After menopause they stop producing meaningful estradiol, which is the cause of essentially every downstream menopausal change."
+    ],
+    "terms": [
+      {
+        "term": "Follicle",
+        "definition": "Fluid sac holding one immature egg"
+      },
+      {
+        "term": "Stroma",
+        "definition": "Supporting tissue the follicles sit in"
+      }
+    ]
+  },
+  {
+    "id": "oocyte",
+    "name": "Egg and follicle",
+    "category": "Cells",
+    "size": "Egg ≈ 0.1 mm — the largest human cell",
+    "what": "Each egg sits inside a follicle. Every cycle a cohort of follicles is recruited; one becomes dominant and ovulates, and the rest break down.",
+    "points": [
+      "Peak supply is before birth: ~6–7 million at 20 weeks of gestation, 1–2 million at birth, 300,000–400,000 at puberty.",
+      "Only about 400 are ever ovulated. The rest are lost continuously to atresia.",
+      "The egg is just large enough to be seen by the naked eye. Sperm are about 1/20th its diameter."
+    ],
+    "terms": [
+      {
+        "term": "Oocyte",
+        "definition": "An immature egg cell"
+      },
+      {
+        "term": "Atresia",
+        "definition": "Background breakdown of unused follicles"
+      },
+      {
+        "term": "Zona pellucida",
+        "definition": "Glycoprotein shell around the egg"
+      }
+    ]
+  },
+  {
+    "id": "corpusluteum",
+    "name": "Corpus luteum",
+    "category": "Cells",
+    "size": "Lives 12–14 days, then dies",
+    "what": "The leftover shell of the follicle after ovulation. It converts into a temporary endocrine gland that pumps out progesterone — the engine of the entire second half of the cycle.",
+    "points": [
+      "It has a fixed, pre-programmed lifespan. That is why the luteal phase is relatively stable while the follicular phase varies.",
+      "If an embryo implants, it releases hCG. hCG keeps the corpus luteum alive, so progesterone stays high. That is what stops a period from coming.",
+      "Its death causes progesterone to crash, which causes menstruation."
+    ],
+    "terms": [
+      {
+        "term": "Luteal",
+        "definition": "Relating to the corpus luteum"
+      },
+      {
+        "term": "hCG",
+        "definition": "Embryo hormone that pregnancy tests detect"
+      }
+    ]
+  },
+  {
+    "id": "breasts",
+    "name": "Breasts",
+    "category": "Support",
+    "size": "15–20 lobes per breast",
+    "what": "Clusters of milk-making glands called lobules. Small tubes called ducts carry the milk to the nipple. Cooper's ligaments hold the shape, and fat pads it out. They respond to the same cycle hormones as the uterus.",
+    "points": [
+      "Luteal-phase tenderness and fullness come from progesterone acting on the ducts plus fluid retention.",
+      "Density changes across the cycle, which is why screening timing can matter.",
+      "Breast budding — not the first period — is usually the first visible sign of puberty."
+    ],
+    "terms": [
+      {
+        "term": "Lobule",
+        "definition": "Milk-producing cluster"
+      },
+      {
+        "term": "Thelarche",
+        "definition": "Onset of breast development"
+      }
+    ]
+  },
+  {
+    "id": "pelvis",
+    "name": "Bony pelvis",
+    "category": "Support",
+    "size": "Subpubic angle typically >80°",
+    "what": "The ring of bone the whole system sits inside. The typical female pelvis is wider and shallower. Its upper opening is rounder. The angle under the pubic bone is wider. All of this makes the birth canal larger.",
+    "points": [
+      "This is the one genuine skeletal sex difference relevant here, and it is a difference of average shape with large overlap.",
+      "Pelvic shape varies far more between individuals than between populations.",
+      "It sets the hard limits on birth that the pelvic floor and ligaments work within."
+    ],
+    "terms": [
+      {
+        "term": "Gynecoid",
+        "definition": "The rounded pelvis shape, most common in women"
+      },
+      {
+        "term": "Inlet",
+        "definition": "The upper opening of the pelvic ring"
+      }
+    ]
+  }
+]

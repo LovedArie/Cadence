@@ -1,0 +1,830 @@
+[
+  {
+    "term": "Absolute risk",
+    "definition": "Your actual chance, as a number out of a real group of people."
+  },
+  {
+    "term": "Accounted for",
+    "definition": "Allowed for, so it cannot change the answer."
+  },
+  {
+    "term": "Adrenal glands",
+    "definition": "Two small glands above the kidneys."
+  },
+  {
+    "term": "Adrenarche",
+    "definition": "When the adrenal glands switch on, before puberty."
+  },
+  {
+    "term": "Allopregnanolone",
+    "definition": "Brain-active progesterone metabolite"
+  },
+  {
+    "term": "AMH",
+    "definition": "Anti-Müllerian hormone, a reserve marker"
+  },
+  {
+    "term": "Ampulla",
+    "definition": "Wide section where fertilisation occurs"
+  },
+  {
+    "term": "Androgen",
+    "definition": "A hormone like testosterone. Everyone makes some."
+  },
+  {
+    "term": "Androgenic",
+    "definition": "Acting like testosterone. Can worsen acne and oily skin."
+  },
+  {
+    "term": "Anovulatory",
+    "definition": "A cycle where no egg is released."
+  },
+  {
+    "term": "Anteverted",
+    "definition": "Tipped forward — the usual position"
+  },
+  {
+    "term": "Anti-androgenic",
+    "definition": "Something that lowers the effect of testosterone."
+  },
+  {
+    "term": "Asymmetry",
+    "definition": "One side not matching the other side."
+  },
+  {
+    "term": "At term",
+    "definition": "At the end of pregnancy, around birth."
+  },
+  {
+    "term": "Atresia",
+    "definition": "Background breakdown of unused follicles"
+  },
+  {
+    "term": "Attenuated",
+    "definition": "Made weaker, or shrunk once something else was accounted for."
+  },
+  {
+    "term": "Aura",
+    "definition": "Visual or sensory warning signs some people get before a migraine."
+  },
+  {
+    "term": "Baseline",
+    "definition": "The normal level something sits at when nothing is happening."
+  },
+  {
+    "term": "Benzodiazepines",
+    "definition": "Calming prescription drugs, such as diazepam or Valium."
+  },
+  {
+    "term": "BMI",
+    "definition": "A number comparing your weight to your height."
+  },
+  {
+    "term": "Breakthrough bleeding",
+    "definition": "Unexpected bleeding between periods, common when starting a pill."
+  },
+  {
+    "term": "Bupropion",
+    "definition": "An antidepressant with fewer sexual side effects than SSRIs."
+  },
+  {
+    "term": "Buryat",
+    "definition": "An Indigenous people of Siberia, of Asian ancestry."
+  },
+  {
+    "term": "Cadaver study",
+    "definition": "Research done on bodies donated after death."
+  },
+  {
+    "term": "Cardiovascular",
+    "definition": "To do with the heart and blood vessels."
+  },
+  {
+    "term": "Caucasian",
+    "definition": "An older research word meaning white European ancestry."
+  },
+  {
+    "term": "Centchroman",
+    "definition": "A non-hormonal weekly contraceptive pill, approved only in India."
+  },
+  {
+    "term": "Cholestasis",
+    "definition": "Bile stops flowing properly from the liver. Causes itching."
+  },
+  {
+    "term": "Chromosomal error",
+    "definition": "The egg or embryo ends up with the wrong number of chromosomes."
+  },
+  {
+    "term": "Cilia",
+    "definition": "Microscopic hairs that sweep in one direction"
+  },
+  {
+    "term": "Clinician",
+    "definition": "A doctor, nurse or midwife who treats patients."
+  },
+  {
+    "term": "COC",
+    "definition": "Combined oral contraceptive. A pill with both estrogen and progestogen."
+  },
+  {
+    "term": "Cofactor",
+    "definition": "Something that makes another cause more likely to do harm."
+  },
+  {
+    "term": "Cohort",
+    "definition": "The batch recruited each cycle"
+  },
+  {
+    "term": "Collapsible",
+    "definition": "Able to flatten shut when nothing is inside."
+  },
+  {
+    "term": "Conception",
+    "definition": "The moment a sperm fertilises an egg."
+  },
+  {
+    "term": "Confined to",
+    "definition": "Only happening during that period, and not outside it."
+  },
+  {
+    "term": "Consecutive",
+    "definition": "One straight after another, with no gaps."
+  },
+  {
+    "term": "Consensus statement",
+    "definition": "Agreed guidance written by a panel of experts."
+  },
+  {
+    "term": "Contraception",
+    "definition": "Anything used to prevent pregnancy."
+  },
+  {
+    "term": "Contraindication",
+    "definition": "A reason a treatment must not be used."
+  },
+  {
+    "term": "Converges",
+    "definition": "Becomes the same as, catches up with."
+  },
+  {
+    "term": "Criteria",
+    "definition": "The exact checklist used to decide something."
+  },
+  {
+    "term": "Cross-section",
+    "definition": "A view as if the thing were sliced through."
+  },
+  {
+    "term": "Crura",
+    "definition": "Two internal legs, anchored to bone"
+  },
+  {
+    "term": "Cumulative",
+    "definition": "Added up over time rather than counted once."
+  },
+  {
+    "term": "Cut-off",
+    "definition": "The score at which a diagnosis is made."
+  },
+  {
+    "term": "Cyproterone acetate",
+    "definition": "A strongly anti-androgenic progestogen used for acne and hirsutism."
+  },
+  {
+    "term": "Decompensated cirrhosis",
+    "definition": "Severe liver scarring where the liver has started to fail."
+  },
+  {
+    "term": "Diagnostic threshold",
+    "definition": "The test score needed to confirm a condition."
+  },
+  {
+    "term": "Dienogest",
+    "definition": "A fourth-generation progestogen, also used for endometriosis."
+  },
+  {
+    "term": "Distribution",
+    "definition": "How spread out a set of numbers is."
+  },
+  {
+    "term": "Dominant follicle",
+    "definition": "The one that will ovulate"
+  },
+  {
+    "term": "Douching",
+    "definition": "Rinsing inside the vagina with water or soap."
+  },
+  {
+    "term": "Drospirenone",
+    "definition": "A fourth-generation progestogen related to a water tablet. Anti-androgenic."
+  },
+  {
+    "term": "DSM-5",
+    "definition": "The standard manual doctors use to diagnose mental conditions."
+  },
+  {
+    "term": "Ducts",
+    "definition": "Small tubes that carry fluid from a gland."
+  },
+  {
+    "term": "Ectopic pregnancy",
+    "definition": "An embryo implants outside the uterus. A medical emergency."
+  },
+  {
+    "term": "Endocrine",
+    "definition": "To do with hormones and the glands that make them."
+  },
+  {
+    "term": "Endocrine gland",
+    "definition": "An organ that makes hormones for the bloodstream."
+  },
+  {
+    "term": "Endometriosis",
+    "definition": "Lining-type tissue grows outside the uterus and causes pain."
+  },
+  {
+    "term": "Enzyme inducer",
+    "definition": "A drug that speeds up the liver, clearing other drugs faster."
+  },
+  {
+    "term": "Erectile tissue",
+    "definition": "Tissue that stiffens when it fills with blood."
+  },
+  {
+    "term": "Erratic",
+    "definition": "Changing unpredictably, with no regular pattern."
+  },
+  {
+    "term": "Estetrol",
+    "definition": "A newer estrogen (E4) used in one recent combined pill."
+  },
+  {
+    "term": "Estradiol (E2)",
+    "definition": "The most potent natural estrogen"
+  },
+  {
+    "term": "Ethinylestradiol",
+    "definition": "The synthetic estrogen in almost all combined pills."
+  },
+  {
+    "term": "Ethnicity",
+    "definition": "The group someone belongs to by ancestry and culture."
+  },
+  {
+    "term": "Expel",
+    "definition": "Push out of the body."
+  },
+  {
+    "term": "Fecundability",
+    "definition": "The chance of getting pregnant in one cycle."
+  },
+  {
+    "term": "Fertile window",
+    "definition": "The six days when sex can lead to pregnancy."
+  },
+  {
+    "term": "Fertilisation",
+    "definition": "When a sperm joins with an egg."
+  },
+  {
+    "term": "FIGO",
+    "definition": "The international body that sets definitions for women's health."
+  },
+  {
+    "term": "Fimbriae",
+    "definition": "Finger-like fringes that catch the egg"
+  },
+  {
+    "term": "Fluid retention",
+    "definition": "The body holding onto extra water, causing puffiness."
+  },
+  {
+    "term": "Follicle",
+    "definition": "Fluid sac holding one immature egg"
+  },
+  {
+    "term": "Fornix",
+    "definition": "The recess around the cervix"
+  },
+  {
+    "term": "Fundus",
+    "definition": "The rounded top of the uterus"
+  },
+  {
+    "term": "GABA receptor",
+    "definition": "A brain switch that calms activity down. Alcohol acts here too."
+  },
+  {
+    "term": "Gestation",
+    "definition": "The time spent developing inside the uterus."
+  },
+  {
+    "term": "Glandular",
+    "definition": "Made of glands, which produce and release fluid."
+  },
+  {
+    "term": "Glans",
+    "definition": "The small visible tip"
+  },
+  {
+    "term": "Glycogen",
+    "definition": "A stored form of sugar the body uses for energy."
+  },
+  {
+    "term": "GSM",
+    "definition": "Genitourinary syndrome of menopause. Dryness and thinning after menopause."
+  },
+  {
+    "term": "Gynecoid",
+    "definition": "The rounded pelvis shape, most common in women"
+  },
+  {
+    "term": "Haemorrhagic stroke",
+    "definition": "A stroke caused by bleeding inside the brain."
+  },
+  {
+    "term": "hCG",
+    "definition": "Embryo hormone that pregnancy tests detect"
+  },
+  {
+    "term": "Hepatocellular adenoma",
+    "definition": "A benign liver lump, linked to older high-dose pills."
+  },
+  {
+    "term": "Hirsutism",
+    "definition": "More body or facial hair than is typical for that person."
+  },
+  {
+    "term": "Hormone-free interval",
+    "definition": "The pill-free or placebo week when a withdrawal bleed happens."
+  },
+  {
+    "term": "Hostile",
+    "definition": "Unfriendly to life; here, it kills sperm."
+  },
+  {
+    "term": "HPO axis",
+    "definition": "Hypothalamus–pituitary–ovary loop"
+  },
+  {
+    "term": "HPV",
+    "definition": "Human papillomavirus. The virus behind almost all cervical cancer."
+  },
+  {
+    "term": "HSDD",
+    "definition": "Low sex drive that genuinely distresses the person."
+  },
+  {
+    "term": "Hypothalamus",
+    "definition": "A small control centre deep in the brain."
+  },
+  {
+    "term": "Imperforate hymen",
+    "definition": "Rare: no opening; needs surgery"
+  },
+  {
+    "term": "Implantation",
+    "definition": "When an embryo embeds itself in the uterine lining."
+  },
+  {
+    "term": "In utero",
+    "definition": "Inside the uterus, before being born."
+  },
+  {
+    "term": "Incidental",
+    "definition": "A side effect of the main thing, not the point of it."
+  },
+  {
+    "term": "Inlet",
+    "definition": "The upper opening of the pelvic ring"
+  },
+  {
+    "term": "Innervated",
+    "definition": "Supplied with nerves."
+  },
+  {
+    "term": "Insulin resistance",
+    "definition": "The body responds poorly to insulin, so blood sugar rises."
+  },
+  {
+    "term": "Interpolated",
+    "definition": "Estimated by filling the gap between two known numbers."
+  },
+  {
+    "term": "Invalid",
+    "definition": "Does not actually measure what it claims to."
+  },
+  {
+    "term": "Ischaemic stroke",
+    "definition": "A stroke caused by a clot blocking blood flow to the brain."
+  },
+  {
+    "term": "Lactobacilli",
+    "definition": "Bacteria that keep the vagina acidic"
+  },
+  {
+    "term": "Levator ani",
+    "definition": "The main sheet of pelvic floor muscle"
+  },
+  {
+    "term": "Levonorgestrel",
+    "definition": "A second-generation progestogen. The lowest clot risk of the group."
+  },
+  {
+    "term": "Libido",
+    "definition": "Sex drive. How much someone wants sex."
+  },
+  {
+    "term": "Ligament",
+    "definition": "A tough band that holds an organ or bone in place."
+  },
+  {
+    "term": "Lobule",
+    "definition": "Milk-producing cluster"
+  },
+  {
+    "term": "Log scale",
+    "definition": "A scale where each step multiplies by ten."
+  },
+  {
+    "term": "Lubrication",
+    "definition": "Natural wetness that makes sex comfortable."
+  },
+  {
+    "term": "Lumen",
+    "definition": "The hollow space inside a tube."
+  },
+  {
+    "term": "Luteal",
+    "definition": "Relating to the corpus luteum"
+  },
+  {
+    "term": "Majora",
+    "definition": "Outer folds, with fat and hair"
+  },
+  {
+    "term": "Mean",
+    "definition": "The average. All values added up, divided by how many."
+  },
+  {
+    "term": "Median",
+    "definition": "The middle value. Half are above it, half below."
+  },
+  {
+    "term": "Meningioma",
+    "definition": "A usually benign tumour of the lining around the brain."
+  },
+  {
+    "term": "Meta-analysis",
+    "definition": "A study that pools the results of many earlier studies."
+  },
+  {
+    "term": "Metabolic profile",
+    "definition": "The overall picture of sugar, fat and insulin."
+  },
+  {
+    "term": "Metabolite",
+    "definition": "A smaller chemical made when the body breaks something down."
+  },
+  {
+    "term": "Minora",
+    "definition": "Inner folds, thin and nerve-rich"
+  },
+  {
+    "term": "Mittelschmerz",
+    "definition": "A one-sided twinge some people feel at ovulation."
+  },
+  {
+    "term": "Monophasic",
+    "definition": "Every active pill in the pack has the same dose."
+  },
+  {
+    "term": "Mons pubis",
+    "definition": "Fatty pad over the pubic bone"
+  },
+  {
+    "term": "Mucosal",
+    "definition": "Made of the soft, moist lining found inside the body."
+  },
+  {
+    "term": "Mucous tissue",
+    "definition": "Soft, moist lining tissue, like inside the mouth."
+  },
+  {
+    "term": "Multiphasic",
+    "definition": "The dose changes through the pack, in two or more steps."
+  },
+  {
+    "term": "Myometrium",
+    "definition": "The muscular middle wall"
+  },
+  {
+    "term": "Onset",
+    "definition": "The time when something starts."
+  },
+  {
+    "term": "Oocyte",
+    "definition": "An immature egg cell"
+  },
+  {
+    "term": "OPK",
+    "definition": "Ovulation predictor kit, detects LH"
+  },
+  {
+    "term": "Os",
+    "definition": "The opening through the cervix"
+  },
+  {
+    "term": "Ovarian reserve",
+    "definition": "How many follicles remain"
+  },
+  {
+    "term": "Pathogen",
+    "definition": "A germ that can cause illness."
+  },
+  {
+    "term": "PCOS",
+    "definition": "Polycystic ovary syndrome. Irregular cycles plus high androgens."
+  },
+  {
+    "term": "Pearl Index",
+    "definition": "Pregnancies per 100 women using a method for a year."
+  },
+  {
+    "term": "Penetration",
+    "definition": "Something entering the vagina."
+  },
+  {
+    "term": "Perfect use",
+    "definition": "How well a method works when followed exactly, every time."
+  },
+  {
+    "term": "Perimenopause",
+    "definition": "The years of shifting hormones before periods finally stop."
+  },
+  {
+    "term": "Perineum",
+    "definition": "Tissue between vaginal and anal openings"
+  },
+  {
+    "term": "Pituitary",
+    "definition": "A pea-sized hormone gland just under the brain."
+  },
+  {
+    "term": "PMDD",
+    "definition": "Severe premenstrual symptoms that clear once bleeding starts."
+  },
+  {
+    "term": "PMS",
+    "definition": "Premenstrual syndrome. Physical and mood symptoms before a period."
+  },
+  {
+    "term": "Point prevalence",
+    "definition": "How many people have a condition at one moment in time."
+  },
+  {
+    "term": "POP",
+    "definition": "Progestogen-only pill. The so-called mini pill, with no estrogen."
+  },
+  {
+    "term": "Positive feedback",
+    "definition": "Output amplifies its own trigger"
+  },
+  {
+    "term": "Postmenopause",
+    "definition": "All the years after periods have stopped for good."
+  },
+  {
+    "term": "Premature ovarian insufficiency",
+    "definition": "Ovaries stopping before age 40."
+  },
+  {
+    "term": "Prepuce",
+    "definition": "The hood of skin covering the glans"
+  },
+  {
+    "term": "Prescriber",
+    "definition": "The doctor or nurse who can change your medication."
+  },
+  {
+    "term": "Prevalence",
+    "definition": "How common something is in a population."
+  },
+  {
+    "term": "Prior",
+    "definition": "A doctor's starting guess, before examining this person."
+  },
+  {
+    "term": "Progestin",
+    "definition": "A lab-made progestogen. The second ingredient in most pills."
+  },
+  {
+    "term": "Progestogen",
+    "definition": "A hormone like progesterone. The synthetic ones are called progestins."
+  },
+  {
+    "term": "Prolactin",
+    "definition": "The hormone that drives milk production. It also lowers desire."
+  },
+  {
+    "term": "Prolapse",
+    "definition": "An organ slipping down out of its normal position."
+  },
+  {
+    "term": "Proliferative",
+    "definition": "Thickening phase, estrogen-driven"
+  },
+  {
+    "term": "Prostaglandins",
+    "definition": "Chemicals that make the uterus contract. They cause period cramps."
+  },
+  {
+    "term": "Pulsatile",
+    "definition": "Released in bursts, not steadily"
+  },
+  {
+    "term": "Receptive",
+    "definition": "Ready to accept something. Here, ready for an embryo."
+  },
+  {
+    "term": "Recruited",
+    "definition": "Selected and started growing. Used about follicles each cycle."
+  },
+  {
+    "term": "Regress",
+    "definition": "Shrink back and stop working."
+  },
+  {
+    "term": "Relative risk",
+    "definition": "How many times more likely, compared with not using it."
+  },
+  {
+    "term": "Retrospectively",
+    "definition": "Worked out afterwards, by looking back."
+  },
+  {
+    "term": "Rota",
+    "definition": "A fixed turn-taking order."
+  },
+  {
+    "term": "Rugae",
+    "definition": "Ridged folds that allow stretch"
+  },
+  {
+    "term": "Rupture",
+    "definition": "Burst open."
+  },
+  {
+    "term": "Schedule H",
+    "definition": "India's list of medicines that legally need a prescription."
+  },
+  {
+    "term": "Schematic",
+    "definition": "A simple diagram, not a true-to-life picture."
+  },
+  {
+    "term": "Screening",
+    "definition": "A routine test to catch problems early."
+  },
+  {
+    "term": "Secretory",
+    "definition": "Nutrient-stocked phase, progesterone-driven"
+  },
+  {
+    "term": "Secular trend",
+    "definition": "A slow change across generations rather than within one life."
+  },
+  {
+    "term": "SERM",
+    "definition": "A drug that acts like estrogen in some tissues and blocks it in others."
+  },
+  {
+    "term": "SHBG",
+    "definition": "A blood protein that grabs testosterone and takes it out of action."
+  },
+  {
+    "term": "SNRI",
+    "definition": "A type of antidepressant, related to SSRIs."
+  },
+  {
+    "term": "Social marketing",
+    "definition": "Selling subsidised health products cheaply through normal shops."
+  },
+  {
+    "term": "Sphincter",
+    "definition": "A ring of muscle that opens and closes an opening."
+  },
+  {
+    "term": "Spotting",
+    "definition": "Very light bleeding between periods."
+  },
+  {
+    "term": "SSRI",
+    "definition": "The most common type of antidepressant."
+  },
+  {
+    "term": "Statistically significant",
+    "definition": "Unlikely to be down to chance alone."
+  },
+  {
+    "term": "Stroma",
+    "definition": "Supporting tissue the follicles sit in"
+  },
+  {
+    "term": "Subfertility",
+    "definition": "Taking longer than usual to conceive, but not infertile."
+  },
+  {
+    "term": "Suppress",
+    "definition": "Hold down or switch off."
+  },
+  {
+    "term": "Surge",
+    "definition": "Sudden sharp rise then fall"
+  },
+  {
+    "term": "Surgical menopause",
+    "definition": "Menopause caused by the ovaries being removed."
+  },
+  {
+    "term": "Sustained",
+    "definition": "Kept up at that level for a long time."
+  },
+  {
+    "term": "SWAN",
+    "definition": "A long US study following women through menopause."
+  },
+  {
+    "term": "Symptothermal",
+    "definition": "A method using both temperature and mucus to spot the fertile days."
+  },
+  {
+    "term": "Systematic review",
+    "definition": "A study that gathers and combines many earlier studies."
+  },
+  {
+    "term": "Tapering off",
+    "definition": "Gradually getting less and less."
+  },
+  {
+    "term": "Thelarche",
+    "definition": "Onset of breast development"
+  },
+  {
+    "term": "Threshold",
+    "definition": "The level something has to reach before it counts."
+  },
+  {
+    "term": "Thrombophilia",
+    "definition": "An inherited tendency for the blood to clot too easily."
+  },
+  {
+    "term": "Thrombosis",
+    "definition": "A blood clot forming inside a vessel."
+  },
+  {
+    "term": "Tract",
+    "definition": "The whole connected set of organs along one route."
+  },
+  {
+    "term": "Transformation zone",
+    "definition": "Where two cell types meet"
+  },
+  {
+    "term": "Typical use",
+    "definition": "How well a method works in real life, mistakes included."
+  },
+  {
+    "term": "Verbal fluency",
+    "definition": "How easily you find and use words."
+  },
+  {
+    "term": "Vestibular",
+    "definition": "To do with the vestibule, the area between the inner labia."
+  },
+  {
+    "term": "Vestibule",
+    "definition": "The area between the inner labia"
+  },
+  {
+    "term": "Vortioxetine",
+    "definition": "A newer antidepressant."
+  },
+  {
+    "term": "VTE",
+    "definition": "Venous thromboembolism. A clot in a deep vein or in the lungs."
+  },
+  {
+    "term": "Withdrawal",
+    "definition": "A hormone falling, causing an effect"
+  },
+  {
+    "term": "Withdrawal bleed",
+    "definition": "The bleed in the pill-free week. Not a true period."
+  },
+  {
+    "term": "Zona pellucida",
+    "definition": "Glycoprotein shell around the egg"
+  }
+]

@@ -1,0 +1,56 @@
+{
+  "headline": "There is no separate Asian female anatomy. The organs, hormones and cycle mechanics are the same in every population. What differs, slightly and on average, is timing and risk statistics.",
+
+  "honest_summary": "Average timing and risk do vary a little between populations. But the ranges overlap heavily. Most of the gap comes from nutrition, body weight and environment, not from ancestry. That is why the numbers change within a single generation.",
+
+  "age_at_menarche": {
+    "unit": "years",
+    "rows": [
+      { "population": "China, national", "value": "12.8 (2005) to 12.3 (2014)", "source": "Acta Paediatrica cohort" },
+      { "population": "Korea", "value": "12.7", "source": "2011 national study" },
+      { "population": "South Asia, pooled", "value": "12-13", "source": "2026 systematic review, 18 studies" },
+      { "population": "Bangladesh (in Bangladesh)", "value": "12.5", "source": "ABBY migrant study, UK" },
+      { "population": "British-Bangladeshi", "value": "12.1", "source": "ABBY migrant study, UK" },
+      { "population": "White British", "value": "12.6", "source": "ABBY migrant study, UK" },
+      { "population": "Canada", "value": "12.7", "source": "2001" },
+      { "population": "United Kingdom", "value": "12.9", "source": "national estimate" }
+    ],
+    "interpretation": "Menarche barely differed across the three Bangladeshi/British groups. Breast development differed a lot: 10.7 years in Bangladesh, 9.6 for Bangladeshi girls raised in the UK, 8.7 for white British girls. Most of that gap disappeared once researchers compared girls of the same body weight. Growing-up environment, not ancestry."
+  },
+
+  "age_at_menopause": {
+    "unit": "mean age at final menstrual period",
+    "source": "SWAN (Study of Women's Health Across the Nation), ~3,300 US women",
+    "rows": [
+      { "group": "Japanese-American", "age": 52.1, "baseline_bmi": 22.7 },
+      { "group": "Chinese-American", "age": 51.6, "baseline_bmi": 23.1 },
+      { "group": "White", "age": 51.5, "baseline_bmi": 28.0 },
+      { "group": "Black", "age": 51.3, "baseline_bmi": 31.0 }
+    ],
+    "interpretation": "Japanese- and Chinese-American women reached natural menopause slightly later and had the lowest rates of surgical menopause. The spread across all four groups is under a year, against an individual range of roughly 45-55.",
+    "whole_cohort_analysis": "A separate SWAN analysis found a median of 52.5 and no statistically significant difference between groups once other factors were included."
+  },
+
+  "pcos": {
+    "prevalence_study": {
+      "design": "Caucasian, Asian (Buryat) and mixed-ancestry women living in one region of Siberia under the same conditions",
+      "asian_pct": 10.8,
+      "caucasian_pct": 16.0,
+      "mixed_pct": 21.8,
+      "overall_pct": 15.1,
+      "source": "Suturina et al., JCEM 2024"
+    },
+    "east_asian_presentation": "Less hirsutism, so the diagnostic hair-score cut-off is lower than the one used for European populations. Using the European cut-off under-diagnoses.",
+    "south_asian_presentation": "More hirsutism, earlier onset, and more severe insulin resistance than in European populations.",
+    "chinese_vs_dutch": "At the same diagnosis, Chinese women more often had high androgens and absent periods, and a metabolic profile carrying more long-term risk.",
+    "why_it_matters": "Not different anatomy. Diagnostic cut-offs built on one population get another population wrong."
+  },
+
+  "how_to_read_this": [
+    "Every figure here is a group mean. Individual variation inside each group is several times larger than the gap between groups.",
+    "These numbers shift within one generation when diet and living conditions change. Genetics does not move that fast.",
+    "A clinician using them as a prior is doing medicine. Anyone using them to describe a specific person is making a mistake."
+  ],
+
+  "see_also": "contraception.json holds the ancestry-specific clotting and stroke data, which is where the differences are largest and most clinically consequential."
+}

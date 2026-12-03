@@ -1,0 +1,53 @@
+# Nightly backup of ONE app, as a systemd TEMPLATE unit.
+#
+# The "@" makes this a template: one file serves every app. The text after
+# the @ in an instance name becomes %i below, so
+#   app-backup@ironlog.service  runs  /usr/local/bin/app-backup ironlog
+#
+# Install once per box:
+#   cp deploy/app-backup@.service.example /etc/systemd/system/app-backup@.service
+#   cp deploy/app-backup@.timer.example   /etc/systemd/system/app-backup@.timer
+#   systemctl daemon-reload
+# Then per app (the backup folder must exist first, see ReadWritePaths):
+#   mkdir -p /var/backups/myapp
+#   systemctl enable --now app-backup@myapp.timer
+#   systemctl start app-backup@myapp.service     <- run once now, don't wait
+#   journalctl -u app-backup@myapp -n 5          <- what did it do?
+#
+# WHY SYSTEMD AND NOT CRON: a failing cron job mails root, and on a box with
+# no mail set up it fails into nowhere, maybe for months. A systemd job writes
+# to the journal whether it succeeds or not. A backup you cannot see failing
+# is not a backup.
+
+[Unit]
+Description=Backup of /var/lib/%i
+# Ordering only, not a dependency: the backup is still worth taking while the
+# app is stopped -- arguably more, since a stopped app is often one somebody
+# is about to do something drastic to.
+After=%i.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/app-backup %i
+
+# Runs as root: it must read a folder owned by the app's user and write to
+# /var/backups, and no single unprivileged account can do both. The sandbox
+# below limits the damage instead: it can see almost nothing and write to
+# exactly one folder.
+User=root
+
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+# No value = no network at all. A local backup has no reason to open a
+# socket; the day someone adds an "upload somewhere" line, this refuses it,
+# which is right: an upload needs credentials and a review.
+RestrictAddressFamilies=
+# This folder must EXIST before the first run, or the unit fails to start
+# ("Failed to set up mount namespacing"). Hence the mkdir above.
+ReadWritePaths=/var/backups/%i
+ReadOnlyPaths=/var/lib/%i

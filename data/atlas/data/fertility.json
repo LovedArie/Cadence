@@ -1,0 +1,71 @@
+{
+  "fertile_window": {
+    "length_days": 6,
+    "definition": "The five days before ovulation plus ovulation day itself.",
+    "sperm_survival_days_max": 5,
+    "sperm_survival_condition": "in fertile cervical mucus",
+    "egg_survival_hours": "12-24",
+    "note": "Intercourse the day after ovulation almost never causes pregnancy in that cycle."
+  },
+
+  "conception_by_day_relative_to_ovulation": {
+    "source": "Wilcox, Weinberg & Baird, NEJM 1995, 221 women trying to conceive",
+    "unit": "probability of conception from one act of intercourse that day",
+    "published_anchors": [-5, 0],
+    "values": [
+      { "day_relative_to_ovulation": -5, "pct": 10, "status": "published" },
+      { "day_relative_to_ovulation": -4, "pct": 16, "status": "shape-interpolated" },
+      { "day_relative_to_ovulation": -3, "pct": 14, "status": "shape-interpolated" },
+      { "day_relative_to_ovulation": -2, "pct": 27, "status": "shape-interpolated" },
+      { "day_relative_to_ovulation": -1, "pct": 31, "status": "shape-interpolated" },
+      { "day_relative_to_ovulation": 0,  "pct": 33, "status": "published" },
+      { "day_relative_to_ovulation": 1,  "pct": 0,  "status": "published", "note": "approximately zero" }
+    ],
+    "caveat": "Only the two anchor values are published exactly. The intermediate bars reproduce the reported shape and are approximate."
+  },
+
+  "ovulation_timing_variability": {
+    "source": "Wilcox, Dunson & Baird, BMJ 2000;321:1259, 221 women",
+    "earliest_ovulation_cycle_day": 8,
+    "latest_ovulation_cycle_day": 60,
+    "pct_with_window_entirely_within_days_10_to_17": 30,
+    "days_on_which_at_least_10pct_of_women_were_fertile": [6, 21],
+    "pct_fertile_on_day_next_period_due_regular_cycles": "1-6",
+    "key_finding": "Lower-probability days exist. A zero-probability day does not."
+  },
+
+  "fertile_window_probability_by_cycle_day": {
+    "unit": "percent chance this cycle day falls inside the fertile window, across real women",
+    "source": "Wilcox et al., BMJ 2000",
+    "published_anchor_days": [4, 7, 12, 13, 21, 28],
+    "interpolated": "days between the anchors",
+    "summary_ranges": [
+      { "days": "1-3",   "pct": "under 2",   "why": "Bleeding. The next follicle has barely started growing." },
+      { "days": "4-5",   "pct": "2-5",       "why": "Still early, but a short cycle can bring ovulation forward." },
+      { "days": "6-9",   "pct": "10-33",     "why": "Sperm could survive to meet an early ovulation." },
+      { "days": "10-14", "pct": "41-54",     "why": "Peak. Days 12-13 are the single most likely fertile days." },
+      { "days": "15-21", "pct": "44 falling to 13", "why": "Past ovulation for most, but not for a late ovulator." },
+      { "days": "22-28", "pct": "11 falling to ~4", "why": "Lowest after menstruation. Still not zero." }
+    ],
+    "per_day_values_note": "The day-by-day array is in cycle_days.json as in_fertile_window_pct."
+  },
+
+  "method_effectiveness_per_100_women_per_year": {
+    "unit": "pregnancies per 100 women in the first year of use",
+    "rows": [
+      { "method": "Fertility-awareness methods, as a group", "perfect_use": "1-5",  "typical_use": "2-34" },
+      { "method": "Symptothermal (temperature + mucus)",     "perfect_use": "~1.8", "typical_use": "13-20" },
+      { "method": "WHO ovulation-method trial, 5 countries", "perfect_use": "3",    "typical_use": "23" },
+      { "method": "Combined pill",                            "perfect_use": "<1",   "typical_use": "~7" },
+      { "method": "IUD or implant",                           "perfect_use": "<1",   "typical_use": "<1" }
+    ],
+    "interpretation": "The gap between the two columns is the whole story. These methods work if taught properly and followed exactly, and fail often when they are not."
+  },
+
+  "cycle_length_definitions": {
+    "source": "FIGO",
+    "normal_frequency_days": [24, 38],
+    "normal_bleeding_days_max": 8,
+    "luteal_phase_note": "Not fixed at 14 days. Within-woman variability is documented (Henry et al., Human Reproduction 2024)."
+  }
+}

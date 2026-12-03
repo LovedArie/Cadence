@@ -1,0 +1,67 @@
+@startuml building_blocks
+' arc42 §5.1 — building blocks, level 1 (module view). PLANNED: no code yet.
+' Re-render: plantuml -tpng -o rendered diagrams/building_blocks.puml
+
+title Cadence — building blocks, level 1 (planned)
+skinparam shadowing false
+skinparam defaultFontName Arial
+
+package "ui/  (QML)" as ui {
+  [Today]
+  [Calendar]
+  [Log sheet]
+  [Learn]
+  [Share]
+  [Viewer]
+  [Settings]
+}
+
+package "vm/  (C++ view models)" as vm {
+  [TodayVM]
+  [CalendarModel]
+  [LogVM]
+  [ShareVM]
+  [ViewerVM]
+}
+
+package "services/  (Qt Core)" as services {
+  [CycleService] as cs
+  [JsonStore]
+  [AtlasLibrary]
+  [Crypto\n(libsodium)] as crypto
+  [VaultSync]
+  [ShareService]
+  [ViewerService]
+  [Reminders]
+}
+
+package "core/  (pure C++, no Qt)" as core {
+  [CycleLog / DayRecord] as log
+  [CycleDeriver + GapDetector] as derive
+  [OvulationResolver\n+ detectors] as ov
+  [Predictor + TrackRecord] as pred
+  [PatternFinder] as pat
+  [FlagRules + Rules.h] as flags
+  [AtlasDayMapper / PhaseOf] as map
+  [ShareFilter → SharedView] as filter
+}
+
+folder "data/atlas/" as atlas
+node "server/\ncadence-server" as server
+
+ui --> vm : binds
+vm --> services : calls
+vm --> core : reads results
+services --> core : uses
+[AtlasLibrary] --> atlas : loads
+[VaultSync] --> server : HTTPS (ciphertext)
+[ShareService] --> server : HTTPS (sealed)
+[ViewerService] --> server : HTTPS (sealed)
+[ShareService] --> filter : the ONLY path\nto a Viewer
+
+note bottom of core
+  No Qt here. Every rule is a pure function:
+  same input → same output. Tested with Catch2
+  and the golden fixtures the prototype also uses.
+end note
+@enduml
