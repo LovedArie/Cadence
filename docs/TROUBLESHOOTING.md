@@ -136,9 +136,29 @@ Nothing to fix. For real pictures run the app normally:
 `No such file or directory` when running a test by hand.
 
 **CAUSE**
-With the app enabled, `qt_standard_project_setup()` puts every executable
-in the top of the build folder. A core-only build
-(`-DCADENCE_BUILD_APP=OFF`) keeps CMake's default, `build/tests/`.
+On Windows with the app enabled, `qt_standard_project_setup()` puts every
+executable in the top of the build folder (so they find the Qt DLLs). A
+core-only build (`-DCADENCE_BUILD_APP=OFF`), and every Linux build, keeps
+CMake's default: `build/tests/`, `build/ui/`.
 
 **FIX**
 Use `ctest --test-dir build`, which knows both layouts.
+
+### Linux only: `cannot open output file Cadence: Is a directory`
+
+**SYMPTOM**
+The app links on Windows but not on Linux:
+`ld: cannot open output file Cadence: Is a directory`.
+
+**CAUSE**
+`qt_add_qml_module(... URI Cadence)` creates a folder named after the
+URI beside the executable. On Windows the executable is `Cadence.exe`,
+so nothing clashes; on Linux it is `Cadence`, the same name as the folder.
+
+**FIX**
+`OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/qml/Cadence` in
+`ui/CMakeLists.txt`. (Qt Creator's template avoids the same clash by
+naming the target `appName`.)
+
+**PREVENT**
+CI builds the app on Linux as well as Windows.

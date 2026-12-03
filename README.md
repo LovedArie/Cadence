@@ -47,7 +47,8 @@ cmake --build build
 ./build/Cadence.exe                 # your own log
 ```
 
-Linux: the same three `cmake` lines with `-DCMAKE_PREFIX_PATH=~/Qt/6.8.3/gcc_64`.
+Linux: the same three `cmake` lines with `-DCMAKE_PREFIX_PATH=~/Qt/6.8.3/gcc_64`;
+the app is then `./build/ui/Cadence`.
 
 | Option | What it does |
 |---|---|

@@ -4,9 +4,13 @@ set_source_files_properties(Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_executable(Cadence WIN32 MACOSX_BUNDLE ${PROJECT_SOURCE_DIR}/src/main.cpp)
 target_compile_definitions(Cadence PRIVATE CADENCE_VERSION="${PROJECT_VERSION}")
 
+# Without OUTPUT_DIRECTORY the module's folder would be "Cadence", next to
+# an executable also called "Cadence": on Linux the link then fails with
+# "cannot open output file Cadence: Is a directory".
 qt_add_qml_module(Cadence
     URI Cadence
     VERSION 1.0
+    OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/qml/Cadence
     QML_FILES
         AppButton.qml
         Badge.qml
