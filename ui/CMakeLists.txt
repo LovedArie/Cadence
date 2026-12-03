@@ -4,6 +4,17 @@ set_source_files_properties(Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_executable(Cadence WIN32 MACOSX_BUNDLE ${PROJECT_SOURCE_DIR}/src/main.cpp)
 target_compile_definitions(Cadence PRIVATE CADENCE_VERSION="${PROJECT_VERSION}")
 
+# Android: the name under the icon and the package id (arc42 §7, ADR-003).
+if(ANDROID)
+    set_target_properties(Cadence PROPERTIES
+        QT_ANDROID_PACKAGE_NAME "app.cadence.calendar"
+        QT_ANDROID_APP_NAME "Cadence"
+        QT_ANDROID_VERSION_NAME "${PROJECT_VERSION}"
+        QT_ANDROID_VERSION_CODE 1
+        QT_ANDROID_TARGET_SDK_VERSION 35
+    )
+endif()
+
 # Without OUTPUT_DIRECTORY the module's folder would be "Cadence", next to
 # an executable also called "Cadence": on Linux the link then fails with
 # "cannot open output file Cadence: Is a directory".
@@ -66,4 +77,5 @@ cadence_set_warnings(Cadence)
 install(TARGETS Cadence
     BUNDLE DESTINATION .
     RUNTIME DESTINATION .
+    LIBRARY DESTINATION .   # on Android the app is a shared library
 )
