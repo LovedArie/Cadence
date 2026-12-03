@@ -46,6 +46,7 @@ const char *reason(int status)
     case 404: return "Not Found";
     case 405: return "Method Not Allowed";
     case 409: return "Conflict";
+    case 401: return "Unauthorized";
     case 413: return "Payload Too Large";
     case 429: return "Too Many Requests";
     case 507: return "Insufficient Storage";
@@ -70,6 +71,12 @@ SnapshotServer::SnapshotServer(const QString &dataDir, QObject *parent) : QObjec
     connect(&m_sweeper, &QTimer::timeout, this, &SnapshotServer::sweep);
     m_sweeper.start(3600 * 1000);
     sweep();
+}
+
+bool SnapshotServer::mayCreate(const Request &request) const
+{
+    // Hashes, so the comparison takes the same time whatever was sent.
+    return m_access.isEmpty() || tokenHash(request.access) == tokenHash(m_access);
 }
 
 int SnapshotServer::stored(const char *suffix) const
@@ -201,6 +208,8 @@ void SnapshotServer::accept()
                     length = value.toLongLong();
                 else if (name == "x-cadence-write-token" || name == "x-cadence-invite-token")
                     request.token = value;
+                else if (name == "x-cadence-access")
+                    request.access = value;
                 else if (name == "x-forwarded-for" && viaProxy && !value.isEmpty())
                     request.client = value.split(',').last().trimmed().left(64); // what Caddy saw
             }
@@ -270,6 +279,8 @@ SnapshotServer::Response SnapshotServer::handleInvite(const Request &request)
             return {409, {}};
         if (!allowed(m_creates, request.client, m_limits.createsPerHour, 3600))
             return {429, {}};
+        if (!mayCreate(request))
+            return {401, {}}; // and the guess cost one of the hour's tries
         if (stored(".invite") >= m_limits.maxInvites)
             return {507, {}};
         if (!writeAll(bound, tokenHash(request.token) + ' ' + QByteArray::number(now()))
@@ -336,6 +347,8 @@ SnapshotServer::Response SnapshotServer::handle(const Request &request)
     if (!bound.exists()) {
         if (!allowed(m_creates, request.client, m_limits.createsPerHour, 3600))
             return {429, {}};
+        if (!mayCreate(request))
+            return {401, {}};
         if (stored(".snapshot") >= m_limits.maxSnapshots)
             return {507, {}};
         QSaveFile claim(owner);

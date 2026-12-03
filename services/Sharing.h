@@ -76,6 +76,12 @@ public:
 
     QString server() const { return m_server; }
     void setServer(const QString &address);
+    /// The server's access code, when it has one (the person who runs
+    /// the server hands it out). Only starting a share needs it.
+    QString accessCode() const { return m_access; }
+    void setAccessCode(const QString &code);
+    /// True after the server refused something new for want of the code.
+    bool needsCode() const { return m_needsCode; }
     /// False until a server address is set: nothing is sent anywhere.
     bool available() const;
     bool busy() const { return m_client.pending() > 0; }
@@ -148,6 +154,9 @@ private:
     const WordCode *m_words;
     QString m_path;
     QString m_server;
+    QString m_access;
+    bool m_needsCode = false;
+    void heard(ShareClient::Outcome outcome);
     ShareClient m_client;
     Crypto::Identity m_me;
     QList<ShareRecord> m_shares;

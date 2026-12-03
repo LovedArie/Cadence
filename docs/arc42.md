@@ -299,7 +299,8 @@ measured, are in [`rollout/`](rollout/README.md). There is no web
 build, so no `/app/` yet.
 
 What the server does for itself, since there are no accounts to hold
-anyone to: 120 requests a minute and 20 new shares or invites an hour
+anyone to: an access code (`--invite`, on the box only) without which no
+new share or invite is accepted; 120 requests a minute and 20 new shares or invites an hour
 per client (the address Caddy saw), at most 5000 snapshots and 1000
 invites on disk, a snapshot not refreshed for 90 days deleted, an
 invite after 48 hours, idle connections dropped after 15 seconds, and

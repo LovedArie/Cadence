@@ -20,11 +20,13 @@
 | Android | Signed APK with OpenSSL inside, at `https://cadence.perryouy.com/download/cadence.apk`. No GitHub release yet, so it has one home, not two |
 | Windows | Zip in `dist/` |
 | iPhone / web | **No web build yet**: [05](05_iphone_web.md) does not apply |
-| Accounts, sync between her own devices | Not built. So: no invite code for the server, no "log in" checks |
+| Accounts, sync between her own devices | Not built, so no "log in" checks. The server's `--invite` is an **access code** for starting shares, not a sign-up code |
 
 The app shares nothing until a server address is typed on its Share
 screen (Settings → Open sharing). The address for everyone is
-`https://cadence.perryouy.com`.
+`https://cadence.perryouy.com`. Starting a share also needs the server's
+access code, which is on the box only
+([03 step 5](03_add_app_to_server.md#5-the-service)).
 
 ## The picture
 

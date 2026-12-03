@@ -74,7 +74,29 @@ Item {
             Heading { text: "Sharing needs a Cadence server"; size: 17 }
             Body { text: "Your log stays on this phone. Only what you choose is sent — locked for each person, so the server can’t read it. Type the address of the Cadence server you and the other person both use."; size: Theme.small }
             Field { id: serverField; placeholderText: "https://…"; Accessible.name: "Server address"; inputMethodHints: Qt.ImhUrlCharactersOnly | Qt.ImhNoAutoUppercase }
-            AppButton { Layout.fillWidth: true; kind: "primary"; text: "Save"; onClicked: ShareVM.server = serverField.text }
+            Field { id: firstAccessField; placeholderText: "Access code, if you were given one"; Accessible.name: "Server access code"; inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText | Qt.ImhSensitiveData }
+            Body { text: "Only the person who starts sharing needs the access code. To see what someone shares with you, the address is enough."; muted: true; size: Theme.tiny }
+            AppButton {
+                Layout.fillWidth: true; kind: "primary"; text: "Save"
+                onClicked: {
+                    if (firstAccessField.text.trim().length > 0)
+                        ShareVM.accessCode = firstAccessField.text
+                    ShareVM.server = serverField.text
+                }
+            }
+        }
+
+        // The server refused something new: it wants its access code.
+        Card {
+            visible: ShareVM.available && ShareVM.needsCode
+            Heading { text: "This server needs an access code"; size: 17 }
+            Body { text: "Your invite has not been sent yet. Ask the person who runs the server for its access code. It is not the six-word invite code."; size: Theme.small }
+            Field { id: accessField; placeholderText: "Access code"; Accessible.name: "Server access code"; inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText | Qt.ImhSensitiveData }
+            AppButton {
+                Layout.fillWidth: true; kind: "primary"; text: "Save access code"
+                enabled: accessField.text.trim().length > 0
+                onClicked: { ShareVM.accessCode = accessField.text; accessField.text = "" }
+            }
         }
 
         // UC-14: a current choice, not a forgotten setting.
@@ -202,7 +224,7 @@ Item {
                 ]
                 Body { required property string modelData; text: "• " + modelData; size: Theme.small }
             }
-            Body { visible: ShareVM.available; text: "Server: " + ShareVM.server; muted: true; size: Theme.tiny }
+            Body { visible: ShareVM.available; text: "Server: " + ShareVM.server + (ShareVM.accessCode.length > 0 ? " · access code saved" : ""); muted: true; size: Theme.tiny }
             AppButton { visible: ShareVM.available; kind: "ghost"; text: "Turn sharing off on this phone"; onClicked: offConfirm.open() }
         }
 
@@ -468,6 +490,6 @@ Item {
         heading: "Turn sharing off on this phone?"
         body: "The server address is removed, so nothing more is sent or fetched. Stop your shares first if you want their copies deleted."
         action: "Turn off"
-        onConfirmed: ShareVM.server = ""
+        onConfirmed: { ShareVM.server = ""; ShareVM.accessCode = "" }
     }
 }

@@ -119,6 +119,26 @@ void Sharing::setServer(const QString &address)
     touched();
 }
 
+void Sharing::setAccessCode(const QString &code)
+{
+    const QString tidy = code.trimmed();
+    if (tidy == m_access)
+        return;
+    m_access = tidy;
+    m_client.setAccessCode(tidy);
+    m_needsCode = false; // until the server says otherwise
+    touched();
+}
+
+void Sharing::heard(ShareClient::Outcome outcome)
+{
+    const bool needs = outcome == ShareClient::Outcome::NeedsCode;
+    if (needs == m_needsCode || (!needs && outcome != ShareClient::Outcome::Done))
+        return;
+    m_needsCode = needs;
+    emit changed();
+}
+
 const ShareRecord *Sharing::find(const QByteArray &id) const
 {
     for (const ShareRecord &r : m_shares) {
@@ -226,6 +246,7 @@ void Sharing::sendOffer(const QByteArray &id)
                             {QStringLiteral("name"), QString::fromStdString(m_service->log().setup.name)}};
     m_client.putInvite(*keys, "offer", lockJson(keys->key, offer),
                        [this, id](ShareClient::Outcome outcome, const QByteArray &) {
+        heard(outcome);
         ShareRecord *r = record(id);
         // "Taken" is this same offer, sent before a reply was lost.
         if (r && (outcome == ShareClient::Outcome::Done || outcome == ShareClient::Outcome::Taken)) {
@@ -277,6 +298,7 @@ void Sharing::publish(const QByteArray &id)
         return;
     const Date day = today();
     m_client.publish(r->share, sealed, [this, id, day](ShareClient::Outcome outcome, const QByteArray &) {
+        heard(outcome);
         ShareRecord *r = record(id);
         if (!r || outcome != ShareClient::Outcome::Done)
             return;
@@ -599,6 +621,7 @@ void Sharing::save()
     const QJsonObject root{
         {QStringLiteral("format"), 1},
         {QStringLiteral("server"), m_server},
+        {QStringLiteral("access"), m_access},
         {QStringLiteral("keys"), QJsonObject{{QStringLiteral("boxPublic"), b64(m_me.boxPublic)},
                                              {QStringLiteral("boxSecret"), b64(m_me.boxSecret)},
                                              {QStringLiteral("signPublic"), b64(m_me.signPublic)},
@@ -681,6 +704,8 @@ void Sharing::load()
         const QJsonObject o = item.toObject();
         m_stops.append({unb64(o.value(QLatin1String("id"))), unb64(o.value(QLatin1String("token")))});
     }
+    m_access = root.value(QLatin1String("access")).toString();
+    m_client.setAccessCode(m_access);
     // Set the address last, without the save that setServer() would do.
     const QString server = root.value(QLatin1String("server")).toString();
     const QUrl url(server, QUrl::StrictMode);

@@ -31,7 +31,10 @@ int main(int argc, char *argv[])
     const QCommandLineOption bindOption(QStringLiteral("bind"),
         QStringLiteral("Address to listen on: 127.0.0.1 (default), or \"any\" for a test on your own network."),
         QStringLiteral("address"), QStringLiteral("127.0.0.1"));
-    args.addOptions({dataOption, portOption, bindOption});
+    const QCommandLineOption inviteOption(QStringLiteral("invite"),
+        QStringLiteral("Access code: starting a new share or invite needs it. Without this option the server is open to anyone who has its address."),
+        QStringLiteral("code"));
+    args.addOptions({dataOption, portOption, bindOption, inviteOption});
     args.process(app);
 
     QTextStream out(stdout);
@@ -52,6 +55,12 @@ int main(int argc, char *argv[])
 
     cadence::SnapshotServer server(args.value(dataOption));
     server.setVersion(QByteArrayLiteral(CADENCE_VERSION));
+    const QByteArray access = args.value(inviteOption).trimmed().toUtf8();
+    if (args.isSet(inviteOption) && access.size() < 8) {
+        out << "The access code must be at least 8 characters." << Qt::endl;
+        return 1;
+    }
+    server.setAccessCode(access);
     if (!server.listen(address, port)) {
         out << "Could not listen on " << address.toString() << ":" << port << Qt::endl;
         return 1;
@@ -61,6 +70,6 @@ int main(int argc, char *argv[])
     out << "cadence-server " << CADENCE_VERSION << " on http://" << address.toString() << ":" << port;
     if (!address.isLoopback())
         out << "  (NOT loopback: for a test on your own network only)";
-    out << Qt::endl;
+    out << (access.isEmpty() ? "  (OPEN: no access code)" : "  (access code set)") << Qt::endl;
     return app.exec();
 }

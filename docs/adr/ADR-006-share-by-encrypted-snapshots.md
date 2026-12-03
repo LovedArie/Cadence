@@ -101,6 +101,16 @@ random logs (Q10).
   the app opens). **Deployed 2026-12-03** (`docs/rollout/README.md`,
   deploy log): the same flow, phone → desktop, over https through the
   server on the box.
+- **Access code (2026-12-03).** With no accounts, anyone with the
+  address could have started shares on the server. `cadence-server
+  --invite <code>` now refuses a *new* snapshot or invite without the
+  code (401), and each wrong guess counts against the client's hourly
+  allowance. Nothing else needs it: an update or a stop proves itself
+  with the share's write token, an answer with the invite's token, and
+  reading was never restricted (a share id is 128 random bits and the
+  bytes are sealed). So the Viewer types an address and six words, and
+  never the code. The code is shared by everyone the operator gives it
+  to; it identifies no one. Accounts (UC-17) replace it.
 - **Revisit if:** testers need same-day period notices — then add an
   opt-in "tell Alex when my period starts" event, still sealed.
 

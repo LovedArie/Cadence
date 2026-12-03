@@ -65,6 +65,10 @@ public:
     };
     void setLimits(const Limits &limits) { m_limits = limits; }
     void setVersion(const QByteArray &version) { m_version = version; }
+    /// With a code set, a NEW share or invite needs it (X-Cadence-Access);
+    /// 401 without. Reading, updating, stopping and answering an invite
+    /// never do: those already prove themselves with a token. Empty = open.
+    void setAccessCode(const QByteArray &code) { m_access = code; }
     /// Deletes expired invites and stale snapshots. Runs at start and
     /// every hour; public for tests.
     void sweep();
@@ -87,6 +91,7 @@ private:
         QByteArray path;
         QByteArray token;
         QByteArray body;
+        QByteArray access; ///< the server's access code, when the client sent one
         QByteArray client; ///< who is asking: the address Caddy saw, or the peer
     };
     struct Bucket {
@@ -106,6 +111,7 @@ private:
     bool allowed(QHash<QByteArray, Bucket> &buckets, const QByteArray &client, int perPeriod,
                  qint64 periodSeconds);
     int stored(const char *suffix) const;
+    bool mayCreate(const Request &request) const;
     qint64 now() const;
     QString file(const QByteArray &id, const char *suffix) const;
 
@@ -115,6 +121,7 @@ private:
     std::function<qint64()> m_clock;
     Limits m_limits;
     QByteArray m_version = "0";
+    QByteArray m_access;
     QHash<QByteArray, Bucket> m_requests;
     QHash<QByteArray, Bucket> m_creates;
     QTimer m_sweeper;

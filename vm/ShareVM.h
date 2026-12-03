@@ -16,6 +16,8 @@ class ShareVM : public QObject {
     Q_OBJECT
     Q_PROPERTY(bool available READ available NOTIFY changed)
     Q_PROPERTY(QString server READ server WRITE setServer NOTIFY changed)
+    Q_PROPERTY(QString accessCode READ accessCode WRITE setAccessCode NOTIFY changed)
+    Q_PROPERTY(bool needsCode READ needsCode NOTIFY changed)
     Q_PROPERTY(QVariantList shares READ shares NOTIFY changed)
     Q_PROPERTY(QVariantList viewing READ viewing NOTIFY changed)
     Q_PROPERTY(QVariantList activity READ activity NOTIFY changed)
@@ -30,6 +32,9 @@ public:
     bool available() const { return m_sharing->available(); }
     QString server() const { return m_sharing->server(); }
     void setServer(const QString &address);
+    QString accessCode() const { return m_sharing->accessCode(); }
+    void setAccessCode(const QString &code);
+    bool needsCode() const { return m_sharing->needsCode(); }
     /// {id, name, relation, status, statusText, sees, detail, code,
     ///  fingerprint, checkIn}
     QVariantList shares() const;

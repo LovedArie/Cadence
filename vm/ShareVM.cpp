@@ -250,6 +250,14 @@ void ShareVM::setServer(const QString &address)
     m_sharing->sync();
 }
 
+void ShareVM::setAccessCode(const QString &code)
+{
+    m_sharing->setAccessCode(code);
+    say(code.trimmed().isEmpty() ? QStringLiteral("Access code removed.") : QStringLiteral("Access code saved."));
+    emit changed();
+    m_sharing->sync(); // an invite that was waiting for the code goes out now
+}
+
 void ShareVM::setWatching(bool on)
 {
     if (on == m_timer.isActive())

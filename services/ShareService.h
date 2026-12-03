@@ -45,6 +45,7 @@ public:
         Done,
         NotShared, ///< nothing there: stopped, paused, expired or never shared
         Refused,   ///< the server did not accept this write
+        NeedsCode, ///< the server wants its access code for anything new
         Taken,     ///< already there: an invite that was answered or made before
         Failed,    ///< no answer, or one this app does not understand
     };
@@ -53,6 +54,9 @@ public:
     explicit ShareClient(const QUrl &server, QObject *parent = nullptr);
     void setServer(const QUrl &server) { m_server = server; }
     QUrl server() const { return m_server; }
+    /// The server's access code, sent only with writes that may start
+    /// something new (a snapshot, an invite's offer). Empty = none.
+    void setAccessCode(const QString &code) { m_access = code.trimmed().toUtf8(); }
     /// Requests sent and not yet answered.
     int pending() const { return m_pending; }
 
@@ -74,6 +78,7 @@ private:
     void finish(QNetworkReply *reply, Reply done);
 
     QUrl m_server;
+    QByteArray m_access;
     QNetworkAccessManager m_network;
     int m_pending = 0;
 };

@@ -148,13 +148,15 @@ int main(int argc, char *argv[])
     const QCommandLineOption serverOption(QStringLiteral("server"),
         QStringLiteral("Use this Cadence server for sharing, e.g. http://127.0.0.1:8437."),
         QStringLiteral("address"));
+    const QCommandLineOption accessOption(QStringLiteral("access"),
+        QStringLiteral("The server's access code, if it has one."), QStringLiteral("code"));
     const QCommandLineOption acceptOption(QStringLiteral("accept"),
         QStringLiteral("Developer aid: accept this invite code at start."), QStringLiteral("code"));
     const QCommandLineOption reportOption(QStringLiteral("report"),
         QStringLiteral("Write the page for a clinician to this file, then quit."),
         QStringLiteral("file.html"));
     args.addOptions({dataOption, sampleOption, todayOption, grabOption, themeOption, sizeOption,
-                     reportOption, serverOption, acceptOption});
+                     reportOption, serverOption, accessOption, acceptOption});
     args.process(app);
 
     if (args.value(themeOption) == QLatin1String("light"))
@@ -197,6 +199,8 @@ int main(int argc, char *argv[])
     else if (!args.isSet(sampleOption))
         sharingPath = QFileInfo(JsonStore::defaultPath()).dir().filePath(QStringLiteral("sharing.json"));
     Sharing sharing(&service, &wordCode, sharingPath);
+    if (args.isSet(accessOption))
+        sharing.setAccessCode(args.value(accessOption));
     if (args.isSet(serverOption))
         sharing.setServer(args.value(serverOption));
     ShareVM shareVm(&sharing, &service);

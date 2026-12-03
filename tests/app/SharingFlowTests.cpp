@@ -482,3 +482,59 @@ TEST_CASE("server: invite routes refuse what they should")
     CHECK(call([&](auto r) { client.getInvite(keys, "answer", r); }).first == O::NotShared);
     CHECK(QDir(dir.path()).entryList(QDir::Files).isEmpty());
 }
+
+TEST_CASE("sharing: a server with an access code lets only its holder start a share")
+{
+    World w;
+    w.server.setAccessCode("orchard-lantern-42");
+    ShareScope scope;
+    scope.period = true;
+
+    // Without the code her invite goes nowhere, and she is told why.
+    const QByteArray id = w.her->sharing->createShare(QStringLiteral("Alex"), QStringLiteral("Partner"), scope, 0);
+    w.settle();
+    CHECK(w.stored().isEmpty());
+    CHECK(w.her->sharing->needsCode());
+    CHECK_FALSE(w.her->sharing->find(id)->offerSent);
+
+    // A wrong code is no better.
+    w.her->sharing->setAccessCode(QStringLiteral("orchard-lantern-43"));
+    w.her->sharing->sync();
+    w.settle();
+    CHECK(w.stored().isEmpty());
+    CHECK(w.her->sharing->needsCode());
+
+    // With it, the waiting invite goes out; the Viewer never needs the code.
+    w.her->sharing->setAccessCode(QStringLiteral(" orchard-lantern-42 "));
+    w.her->sharing->sync();
+    w.settle();
+    CHECK_FALSE(w.her->sharing->needsCode());
+    CHECK(w.her->sharing->find(id)->offerSent);
+    CHECK(w.alex->sharing->accessCode().isEmpty());
+    bool ok = false;
+    w.alex->sharing->acceptInvite(w.her->sharing->find(id)->inviteCode, [&ok](bool accepted, const QString &) { ok = accepted; });
+    w.settle();
+    REQUIRE(ok);
+    w.her->sharing->sync();
+    w.settle();
+    w.alex->sharing->sync();
+    w.settle();
+    CHECK(w.her->sharing->find(id)->status == ShareStatus::Active);
+    CHECK(w.stored().filter(QStringLiteral(".snapshot")).size() == 1);
+
+    // The code travels only with her writes, never with the Viewer's requests
+    // or in what the server keeps.
+    CHECK(w.wire.count("X-Cadence-Access: orchard-lantern-42") >= 2);
+    const QDir dir(w.serverDir.path());
+    for (const QString &name : w.stored()) {
+        QFile f(dir.filePath(name));
+        if (f.open(QIODevice::ReadOnly))
+            CHECK_FALSE(f.readAll().contains("orchard"));
+    }
+
+    // Stopping needs no code either: her token is enough.
+    w.her->sharing->setAccessCode(QString());
+    w.her->sharing->stop(id);
+    w.settle();
+    CHECK(w.stored().isEmpty());
+}

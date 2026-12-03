@@ -413,3 +413,31 @@ TEST_CASE("server: /version, rate limits per client, storage ceilings and the st
     rig.server.sweep();
     CHECK(rig.stored().isEmpty());
 }
+
+TEST_CASE("server: with an access code, new things need it and guesses are counted")
+{
+    Rig rig;
+    const quint16 port = rig.server.port();
+    rig.server.setAccessCode("orchard-lantern-42");
+    SnapshotServer::Limits limits;
+    limits.createsPerHour = 3;
+    rig.server.setLimits(limits);
+    const QByteArray id = "0123456789abcdef0123456789abcdef";
+    const auto put = [port, id](const QByteArray &access, const QByteArray &from) {
+        return rawExchange(port, "PUT /v1/snapshots/" + id + " HTTP/1.1\r\nX-Cadence-Write-Token: t\r\n"
+                           + (access.isEmpty() ? QByteArray() : "X-Cadence-Access: " + access + "\r\n")
+                           + "X-Forwarded-For: " + from + "\r\nContent-Length: 1\r\n\r\nx").left(12);
+    };
+    CHECK(put("", "203.0.113.1") == "HTTP/1.1 401");
+    CHECK(put("orchard-lantern-4", "203.0.113.1") == "HTTP/1.1 401");
+    CHECK(put("ORCHARD-LANTERN-42", "203.0.113.1") == "HTTP/1.1 401");
+    CHECK(put("orchard-lantern-42", "203.0.113.1") == "HTTP/1.1 429"); // three guesses used the hour up
+    CHECK(rig.stored().isEmpty());
+    CHECK(put("orchard-lantern-42", "203.0.113.2") == "HTTP/1.1 204");
+    // Once it exists, her token is what counts: no code to update, read or stop.
+    CHECK(put("", "203.0.113.2") == "HTTP/1.1 204");
+    CHECK(rawExchange(port, "GET /v1/snapshots/" + id + " HTTP/1.1\r\n\r\n").left(12) == "HTTP/1.1 200");
+    CHECK(rawExchange(port, "DELETE /v1/snapshots/" + id + " HTTP/1.1\r\nX-Cadence-Write-Token: t\r\n\r\n").left(12)
+          == "HTTP/1.1 204");
+    CHECK(rawExchange(port, "GET /version HTTP/1.1\r\n\r\n").left(12) == "HTTP/1.1 200");
+}

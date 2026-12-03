@@ -116,8 +116,20 @@ sed -e "s/myapp/$APP/g" -e "s/MYAPP_PORT/$PORT/g" \
 nano /etc/systemd/system/$APP.service
 ```
 
-Cadence's server has no accounts, so its unit file has no `--invite`
-line and nothing secret in it. Read it once in `nano` anyway.
+In `nano`: replace `CHANGE-ME` with the server's **access code** (at
+least 8 characters; `openssl rand -base64 12` makes a good one). The code
+lives **only here**, never in the repo. Cadence has no accounts: this
+code is what keeps strangers from starting shares on your box. Whoever
+starts a share types it once on the Share screen; someone who only
+accepts an invite never needs it.
+
+```sh
+chmod 600 /etc/systemd/system/$APP.service     # the code is in it
+```
+
+To read it back later: `grep invite /etc/systemd/system/$APP.service`.
+To change it: edit, `systemctl daemon-reload && systemctl restart $APP`.
+Shares that exist keep working; only new ones need the new code.
 
 ```sh
 systemctl daemon-reload
@@ -126,7 +138,8 @@ systemctl status $APP --no-pager
 ss -ltnp | grep ":$PORT"
 ```
 
-- [ ] `status` says `active (running)`.
+- [ ] `status` says `active (running)`, and `journalctl -u $APP -n 3`
+      ends with `(access code set)`, not `(OPEN: no access code)`.
 - [ ] `ss` shows **`127.0.0.1:$PORT`**.
 
 **STOP IF** `ss` shows `0.0.0.0:` or `*:`. The server is listening to the
@@ -263,10 +276,18 @@ scp "root@${SERVER}:/var/backups/$APP/*.tar.gz" "$HOME\Backups\$APP\"
 With the server live, prove the thing it exists for, from two devices
 that are **not** on the box:
 
+- [ ] From anywhere: a new share without the access code is refused.
+
+      ```powershell
+      curl.exe -s -o NUL -w "%{http_code}`n" -X PUT -H "X-Cadence-Write-Token: t" -d x "https://$APP.$DOMAIN/v1/snapshots/0123456789abcdef0123456789abcdef"
+      ```
+
+      It must print `401`.
 - [ ] On the phone: Settings → Open sharing → server
-      `https://cadence.perryouy.com` (**type the `https://`**) → share
-      with someone → note the six-word code.
-- [ ] On the desktop app (or a second phone): same server, type the code.
+      `https://cadence.perryouy.com` (**type the `https://`**) and the
+      access code → share with someone → note the six-word code.
+- [ ] On the desktop app (or a second phone): same server, **no access
+      code**, type the six words.
 - [ ] The six check words match on both.
 - [ ] **On the box**: `ls -l /var/lib/$APP/` shows one `.snapshot` and one
       `.owner`. `strings /var/lib/$APP/*.snapshot | head` shows nothing

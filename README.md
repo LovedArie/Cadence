@@ -41,7 +41,9 @@ server address is typed on the Share screen; until then nothing is sent.
 The server (`cadence-server`, built with the app) stores only sealed
 copies; it runs behind Caddy, which adds TLS
 ([`docs/rollout/`](docs/rollout/README.md)); the one to type is
-`https://cadence.perryouy.com`. Sync
+`https://cadence.perryouy.com`. Starting a share there needs its access
+code (a new share is refused without it); seeing what someone shares
+with you does not. Sync
 between her own devices is not built.
 
 **Try sharing on one PC:** start `build/cadence-server.exe`, then two
@@ -80,6 +82,7 @@ the app is then `./build/ui/Cadence`.
 | `--grab <dir>` | Saves a picture of every screen, then quits |
 | `--report <file.html>` | Writes the page for a clinician, then quits |
 | `--server <address>` | Uses this Cadence server for sharing |
+| `--access <code>` | The server's access code, if it has one |
 | `--accept "<six words>"` | Developer aid: accepts an invite code at start |
 
 Your log is one JSON file in the app's data folder

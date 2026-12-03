@@ -192,8 +192,10 @@ Send them:
 
 > Open **https://cadence.perryouy.com/download/cadence.apk** on your phone.
 > Tap the file when it finishes. When Android asks, allow "install unknown
-> apps" for your browser. To share: Settings → Open sharing, and type
-> `https://cadence.perryouy.com` as the server.
+> apps" for your browser. To share: Settings → Open sharing, type
+> `https://cadence.perryouy.com` as the server, and the access code I
+> gave you. (To see what someone shares with you, the address and their
+> six words are enough.)
 
 The "unknown apps" prompt is Android's normal gate for anything outside
 the Play Store. It is not a warning about this app.

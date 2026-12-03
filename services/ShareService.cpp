@@ -79,6 +79,8 @@ void ShareClient::finish(QNetworkReply *reply, Reply done)
             done(Outcome::NotShared, {});
         else if (status == 403)
             done(Outcome::Refused, {});
+        else if (status == 401)
+            done(Outcome::NeedsCode, {});
         else if (status == 409)
             done(Outcome::Taken, {});
         else
@@ -90,6 +92,8 @@ void ShareClient::publish(const Share &share, const QByteArray &sealed, Reply re
 {
     QNetworkRequest r = request(snapshotPath(share.id));
     r.setRawHeader("X-Cadence-Write-Token", share.writeToken.toHex());
+    if (!m_access.isEmpty())
+        r.setRawHeader("X-Cadence-Access", m_access);
     finish(m_network.put(r, sealed), std::move(reply));
 }
 
@@ -113,7 +117,10 @@ void ShareClient::stop(const QByteArray &shareId, const QByteArray &writeToken, 
 void ShareClient::putInvite(const Crypto::InviteKeys &invite, const char *part,
                             const QByteArray &locked, Reply reply)
 {
-    finish(m_network.put(inviteRequest(invite, part), locked), std::move(reply));
+    QNetworkRequest r = inviteRequest(invite, part);
+    if (!m_access.isEmpty() && qstrcmp(part, "offer") == 0)
+        r.setRawHeader("X-Cadence-Access", m_access);
+    finish(m_network.put(r, locked), std::move(reply));
 }
 
 void ShareClient::getInvite(const Crypto::InviteKeys &invite, const char *part, Reply reply)

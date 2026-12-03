@@ -30,13 +30,17 @@ Group=myapp
 # --bind 127.0.0.1 may already be the default. Say it anyway: this is the
 #   line someone reads when they wonder why the port can't be reached from
 #   outside, and the answer should be visible, not implied.
-# No --invite: cadence-server has no accounts. What keeps it from being
-#   an open disk is in the server itself (rates per client, a ceiling on
-#   what is stored, stale snapshots swept away: server/SnapshotServer.h).
+# --invite: the server's access code. cadence-server has no accounts, so
+#   this is what keeps strangers from starting shares on your box: a new
+#   share or invite needs it; reading, updating, stopping and accepting
+#   an invite do not. At least 8 characters. Typed ON THE BOX only.
+#   Behind it: rates per client, a ceiling on what is stored, stale
+#   snapshots swept away (server/SnapshotServer.h).
 ExecStart=/usr/local/bin/myapp-server \
     --data /var/lib/myapp \
     --port MYAPP_PORT \
-    --bind 127.0.0.1
+    --bind 127.0.0.1 \
+    --invite CHANGE-ME
 
 Restart=on-failure
 RestartSec=5
