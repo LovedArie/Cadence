@@ -524,7 +524,8 @@ TEST_CASE("sharing: a server with an access code lets only its holder start a sh
 
     // The code travels only with her writes, never with the Viewer's requests
     // or in what the server keeps.
-    CHECK(w.wire.count("X-Cadence-Access: orchard-lantern-42") >= 2);
+    // (Header names are compared in lower case: Qt versions differ in how they send them.)
+    CHECK(w.wire.toLower().count("x-cadence-access: orchard-lantern-42") >= 2);
     const QDir dir(w.serverDir.path());
     for (const QString &name : w.stored()) {
         QFile f(dir.filePath(name));
