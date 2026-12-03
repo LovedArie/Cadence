@@ -81,6 +81,74 @@ QVariantList LearnVM::dayFacts() const
     return out;
 }
 
+int LearnVM::atlasDay() const { return forYouShown() ? m_service->analysis().atlasDay : 0; }
+
+double LearnVM::liningMm() const { return today().value(QLatin1String("endometrium_mm")).toDouble(); }
+
+QString LearnVM::ovaryCaption() const
+{
+    const int d = atlasDay();
+    if (d == 0)
+        return {};
+    if (d <= 4)
+        return QStringLiteral("Ovary: resting follicles. A new group is being recruited.");
+    if (d <= 13)
+        return QStringLiteral("Ovary: the dominant follicle is growing, about %1 mm.")
+            .arg(qRound((9 + (d - 4) * 2.1) * 0.8));
+    if (d == 14)
+        return QStringLiteral("Ovary: ovulation. The follicle opens and the egg is released.");
+    if (d <= 25)
+        return d > 22 ? QStringLiteral("Ovary: the corpus luteum makes progesterone and is starting to fade.")
+                      : QStringLiteral("Ovary: the corpus luteum makes progesterone.");
+    return QStringLiteral("Ovary: the corpus luteum has faded. Hormones fall and the period starts.");
+}
+
+QString LearnVM::liningCaption() const
+{
+    const int d = atlasDay();
+    if (d == 0)
+        return {};
+    const QString mm = QString::number(liningMm(), 'f', 1);
+    if (d <= 5)
+        return QStringLiteral("Uterus lining: shedding, about %1 mm.").arg(mm);
+    if (d <= 15)
+        return QStringLiteral("Uterus lining: rebuilding, about %1 mm, with straight glands.").arg(mm);
+    return QStringLiteral("Uterus lining: about %1 mm, with coiled glands that secrete.").arg(mm);
+}
+
+QString LearnVM::mucusCaption() const
+{
+    const int d = atlasDay();
+    if (d == 0)
+        return {};
+    return d >= 10 && d <= 15
+        ? QStringLiteral("Cervical mucus: open channels that sperm can swim through.")
+        : QStringLiteral("Cervical mucus: a dense mesh that sperm cannot get through.");
+}
+
+QVariantMap LearnVM::hormoneSeries() const
+{
+    QVariantMap out;
+    for (const char *name : {"estradiol", "lh", "fsh", "progesterone"})
+        out.insert(QLatin1String(name), m_atlas->series(QLatin1String(name)));
+    return out;
+}
+
+QString LearnVM::hormoneCaption() const
+{
+    const QJsonObject h = today().value(QLatin1String("hormones_pct_of_own_peak")).toObject();
+    if (h.isEmpty())
+        return {};
+    return QStringLiteral("Around day %1 of the model: estradiol %2%, LH %3%, FSH %4%, "
+                          "progesterone %5% — each against its own peak. These are shapes, "
+                          "not blood levels, and the four are not on one scale.")
+        .arg(atlasDay())
+        .arg(qRound(h.value(QLatin1String("estradiol")).toDouble()))
+        .arg(qRound(h.value(QLatin1String("lh")).toDouble()))
+        .arg(qRound(h.value(QLatin1String("fsh")).toDouble()))
+        .arg(qRound(h.value(QLatin1String("progesterone")).toDouble()));
+}
+
 QVariantList LearnVM::sections() const { return AtlasLibrary::sections(); }
 
 void LearnVM::setQuery(const QString &query)

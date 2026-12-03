@@ -30,7 +30,9 @@ qt_add_qml_module(Cadence
         Card.qml
         Chip.qml
         CycleRing.qml
+        DayFigure.qml
         Heading.qml
+        HormoneChart.qml
         InsightsPage.qml
         LearnPage.qml
         LegendItem.qml

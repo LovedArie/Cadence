@@ -41,6 +41,10 @@ public:
     QJsonObject phase(const QString &key) const;
     QJsonArray phases() const;
 
+    /// One 28-value curve of `hormone_series.json` (estradiol, lh, fsh,
+    /// progesterone…); empty when the name is unknown.
+    QVariantList series(const QString &name) const;
+
     /// Provenance of a field of `cycle_days.json`, by the PROVENANCE.md table.
     static Provenance dayFieldProvenance(const QString &field);
 

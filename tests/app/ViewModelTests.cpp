@@ -371,6 +371,38 @@ TEST_CASE("learn: every schematic number carries its badge")
     CHECK_FALSE(app.learn.define(QStringLiteral("pregnancy chance")).isEmpty());
 }
 
+TEST_CASE("learn: every drawing has its words, and the curves are complete")
+{
+    App app;
+    CHECK(app.learn.atlasDay() == 0); // nothing mapped: no drawing, no caption
+    CHECK(app.learn.ovaryCaption().isEmpty());
+    CHECK(app.learn.hormoneCaption().isEmpty());
+
+    app.sample();
+    const int day = app.learn.atlasDay();
+    CHECK(day >= 1);
+    CHECK(day <= 28);
+    CHECK(app.learn.liningMm() > 0);
+    // The caption is also what a screen reader says: never empty (§8.14).
+    CHECK(app.learn.ovaryCaption().startsWith(QLatin1String("Ovary: ")));
+    CHECK(app.learn.liningCaption().contains(QLatin1String(" mm")));
+    CHECK(app.learn.mucusCaption().startsWith(QLatin1String("Cervical mucus: ")));
+    // Schematic curves must say what they are not (PROVENANCE.md).
+    CHECK(app.learn.hormoneCaption().contains(QLatin1String("not blood levels")));
+
+    const QVariantMap series = app.learn.hormoneSeries();
+    CHECK(series.size() == 4);
+    for (const QVariant &curve : series) {
+        const QVariantList values = curve.toList();
+        REQUIRE(values.size() == 28);
+        for (const QVariant &v : values) {
+            CHECK(v.toDouble() >= 0);
+            CHECK(v.toDouble() <= 100);
+        }
+    }
+    CHECK(app.atlas.series(QStringLiteral("no_such_curve")).isEmpty());
+}
+
 TEST_CASE("wording: nothing a view model says breaks the honesty rules (Q4)")
 {
     const QRegularExpression forbidden(

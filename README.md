@@ -56,6 +56,7 @@ the app is then `./build/ui/Cadence`.
 | `--data <file>` | Uses this data file instead of the default one |
 | `--today YYYY-MM-DD` | Pretends today is that date |
 | `--theme light\|dark` | Forces the look instead of following the system |
+| `--size WxH` | Opens the window at this size, e.g. `420x1600` |
 | `--grab <dir>` | Saves a picture of every screen, then quits |
 
 Your log is one JSON file in the app's data folder

@@ -198,6 +198,11 @@ QJsonArray AtlasLibrary::phases() const
     return file(QStringLiteral("phases")).toArray();
 }
 
+QVariantList AtlasLibrary::series(const QString &name) const
+{
+    return file(QStringLiteral("hormone_series")).toObject().value(name).toArray().toVariantList();
+}
+
 QJsonObject AtlasLibrary::phase(const QString &key) const
 {
     const QJsonArray all = phases();

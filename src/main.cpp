@@ -107,7 +107,9 @@ int main(int argc, char *argv[])
     const QCommandLineOption themeOption(QStringLiteral("theme"),
         QStringLiteral("Force the light or dark look instead of following the system."),
         QStringLiteral("light|dark"));
-    args.addOptions({dataOption, sampleOption, todayOption, grabOption, themeOption});
+    const QCommandLineOption sizeOption(QStringLiteral("size"),
+        QStringLiteral("Open the window at this size, e.g. 420x1600."), QStringLiteral("WxH"));
+    args.addOptions({dataOption, sampleOption, todayOption, grabOption, themeOption, sizeOption});
     args.process(app);
 
     if (args.value(themeOption) == QLatin1String("light"))
@@ -161,6 +163,12 @@ int main(int argc, char *argv[])
     if (engine.rootObjects().isEmpty())
         return 1;
 
+    if (args.isSet(sizeOption)) {
+        const QStringList size = args.value(sizeOption).split(QLatin1Char('x'));
+        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
+        if (window && size.size() == 2 && size[0].toInt() > 0 && size[1].toInt() > 0)
+            window->resize(size[0].toInt(), size[1].toInt());
+    }
     if (args.isSet(grabOption)) {
         if (auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst()))
             grabScreens(window, args.value(grabOption));

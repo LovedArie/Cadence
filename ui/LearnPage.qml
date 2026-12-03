@@ -63,6 +63,52 @@ Item {
                 }
                 Card {
                     visible: LearnVM.forYouShown
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Heading { text: "Inside the body, around this day"; size: 17 }
+                        Badge { text: "Schematic" }
+                    }
+                    Repeater {
+                        model: [{ kind: "ovary", caption: LearnVM.ovaryCaption },
+                                { kind: "lining", caption: LearnVM.liningCaption },
+                                { kind: "mucus", caption: LearnVM.mucusCaption }]
+                        ColumnLayout {
+                            id: drawing
+                            required property var modelData
+                            Layout.fillWidth: true
+                            spacing: 4
+                            DayFigure {
+                                Layout.alignment: Qt.AlignHCenter
+                                Layout.preferredWidth: Math.min(parent.width, 280)
+                                Layout.preferredHeight: Layout.preferredWidth * 180 / 220
+                                kind: drawing.modelData.kind
+                                day: LearnVM.atlasDay
+                                liningMm: LearnVM.liningMm
+                                spoken: drawing.modelData.caption
+                            }
+                            Body { text: drawing.modelData.caption; size: Theme.small; horizontalAlignment: Text.AlignHCenter }
+                        }
+                    }
+                    Body { text: "Drawings show the atlas’s typical shape for this day of its 28-day model. They are not pictures or measurements of you."; muted: true; size: Theme.tiny }
+                }
+                Card {
+                    visible: LearnVM.forYouShown
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Heading { text: "Hormones across the cycle"; size: 17 }
+                        Badge { text: "Schematic" }
+                    }
+                    HormoneChart {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 200
+                        series: LearnVM.hormoneSeries
+                        day: LearnVM.atlasDay
+                        spoken: LearnVM.hormoneCaption
+                    }
+                    Body { text: LearnVM.hormoneCaption; size: Theme.small }
+                }
+                Card {
+                    visible: LearnVM.forYouShown
                     Heading { text: "The atlas’s numbers for this day"; size: 17 }
                     Repeater {
                         model: LearnVM.dayFacts
