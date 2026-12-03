@@ -89,6 +89,7 @@ Windows zip is attached to the GitHub release.
 | Tool | Use |
 |---|---|
 | `tools/check_wording.py` | Fails if any text the app can show uses "safe", "infertile", "abnormal", a diagnosis, or a bare "0%" |
+| `tools/package_android.py` | Builds the Android APK and signs it with your release key. Copy `.env.example` to `.env` and fill in the keystore path, alias and password first; `--install` puts it on the phone connected over USB |
 | `tools/synth_log.py` | Writes a made-up log (any length, spread, skipped periods, temperatures) in the app's format — open it with Settings → *Open a saved copy* |
 
 ## Try the prototype

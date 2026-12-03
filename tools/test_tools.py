@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 import check_wording
+import package_android
 import synth_log
 
 
@@ -62,6 +63,29 @@ class WordingTests(unittest.TestCase):
 
     def test_the_repository_is_clean(self):
         self.assertEqual(check_wording.scan(), [])
+
+
+class PackageAndroidTests(unittest.TestCase):
+    def test_env_file_parsing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / ".env"
+            path.write_text('# note
+ANDROID_KEY_ALIAS = mykey
+'
+                            'ANDROID_KEYSTORE_PASSWORD="p=ss word"
+EMPTY=
+not a line
+',
+                            encoding="utf-8")
+            values = package_android.read_env_file(path)
+        self.assertEqual(values, {"ANDROID_KEY_ALIAS": "mykey",
+                                  "ANDROID_KEYSTORE_PASSWORD": "p=ss word", "EMPTY": ""})
+
+    def test_missing_file_and_missing_values(self):
+        self.assertEqual(package_android.read_env_file(Path("no-such-file")), {})
+        self.assertEqual(package_android.missing({"ANDROID_KEY_ALIAS": "a",
+                                                  "ANDROID_KEYSTORE_PASSWORD": ""}),
+                         ["ANDROID_KEYSTORE_PATH", "ANDROID_KEYSTORE_PASSWORD"])
 
 
 if __name__ == "__main__":

@@ -80,3 +80,8 @@ __pycache__/
 CMakeLists.txt.user*
 CMakeUserPresets.json
 
+
+# Secrets (signing keys, passwords). Never commit.
+.env
+*.jks
+*.keystore
