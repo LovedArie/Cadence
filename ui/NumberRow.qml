@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
 // A labelled number with − and + buttons. `valueText` replaces the bare
@@ -7,12 +6,21 @@ import QtQuick.Layouts
 RowLayout {
     id: numberRow
     property string label
-    property alias value: spin.value
-    property alias from: spin.from
-    property alias to: spin.to
-    property alias stepSize: spin.stepSize
+    property int value: 0
+    property int from: 0
+    property int to: 99
+    property int stepSize: 1
     property string valueText
     signal edited(int value)
+
+    // Plain arithmetic: a hidden SpinBox ignored increase() on Android.
+    function step(by) {
+        const next = Math.max(from, Math.min(to, value + by * stepSize))
+        if (next === value)
+            return
+        value = next
+        edited(next)
+    }
 
     Layout.fillWidth: true
     spacing: 8
@@ -20,10 +28,12 @@ RowLayout {
     AppButton {
         text: "−"
         Accessible.name: numberRow.label + ": less"
-        onClicked: { spin.decrease(); numberRow.edited(spin.value) }
+        enabled: numberRow.value > numberRow.from
+        autoRepeat: true
+        onClicked: numberRow.step(-1)
     }
     Text {
-        text: numberRow.valueText.length ? numberRow.valueText : spin.value
+        text: numberRow.valueText.length ? numberRow.valueText : numberRow.value
         color: Theme.ink
         font.pixelSize: Theme.body
         font.weight: Font.Medium
@@ -33,7 +43,8 @@ RowLayout {
     AppButton {
         text: "+"
         Accessible.name: numberRow.label + ": more"
-        onClicked: { spin.increase(); numberRow.edited(spin.value) }
+        enabled: numberRow.value < numberRow.to
+        autoRepeat: true
+        onClicked: numberRow.step(1)
     }
-    SpinBox { id: spin; visible: false }
 }

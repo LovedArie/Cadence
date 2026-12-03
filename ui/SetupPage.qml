@@ -66,8 +66,9 @@ ScrollPage {
         }
         NumberRow {
             id: periodRow
-            label: "My period usually lasts (days)"
+            label: "My period usually lasts"
             from: 1; to: 12; value: 5
+            valueText: value === 1 ? "1 day" : value + " days"
         }
 
         ToggleRow {
